@@ -54,6 +54,15 @@
         "year": 2016,
         "category": "image segmentation"
     },
+    "deepcrack": {
+        "url": "https://raw.githubusercontent.com/yhlleo/DeepCrack/master/dataset/DeepCrack.zip",
+        "filename": "DeepCrack.zip",
+        "description": "DeepCrack: 537 RGB images (544×384) of cracks in concrete, asphalt and stone with manual pixel-level crack masks (300 train, 237 test). Use is restricted to non-commercial research and educational purposes.",
+        "website": "https://github.com/yhlleo/DeepCrack",
+        "authors": ["Yahui Liu", "Jian Yao", "Xiaohu Lu", "Renping Xie", "Li Li"],
+        "year": 2019,
+        "category": "image segmentation"
+    },
     "historical cracks": {
         "url": "https://prod-dcd-datasets-cache-zipfiles.s3.eu-west-1.amazonaws.com/xfk99kpmj9-1.zip",
         "description": "Historical-crack18-19: A dataset of annotated images for non-invasive surface crack detection in historical buildings",

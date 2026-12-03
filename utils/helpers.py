@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any, Optional
@@ -155,7 +156,9 @@ def catch_up(key: str, model: Optional[torch.nn.Module] = None,
 
     Returns:
         The model with loaded weights (if ``model`` is given), otherwise the
-        loaded object (a ``state_dict`` or a dictionary of tensors).
+        loaded object (a ``state_dict`` or a dictionary of tensors). If the
+        checkpoint cannot be downloaded, a message is printed and ``model``
+        (or ``None``) is returned unchanged.
     """
     registry = _load_registry()
     if key not in registry:
@@ -168,7 +171,13 @@ def catch_up(key: str, model: Optional[torch.nn.Module] = None,
 
     if not path.exists():
         print(f"⬇️  Downloading checkpoint '{key}'...")
-        urllib.request.urlretrieve(entry['url'], path)
+        try:
+            urllib.request.urlretrieve(entry['url'], path)
+        except (urllib.error.HTTPError, urllib.error.URLError) as exc:
+            path.unlink(missing_ok=True)
+            print(f"⚠️  Checkpoint '{key}' is not available ({exc}). "
+                  "It may not be published yet: run the solution cells instead to train the model.")
+            return model
 
     obj = torch.load(path, map_location=map_location, weights_only=True)
     print(f"✅ Loaded checkpoint '{key}': {entry.get('description', '')}")

@@ -1,12 +1,48 @@
 {
     "// DOCUMENTATION": {
-        "description": "Catch-up checkpoints for the UoM Deep Learning Workshop, loaded with utils.catch_up(key)",
+        "description": "Catch-up checkpoints for the UoM Deep Learning Workshop, loaded with utils.catch_up(key, model=...)",
         "format": {
-            "url": "Direct download URL (GitHub release asset)",
+            "url": "Direct download URL (GitHub release asset of the v2-checkpoints release)",
             "filename": "Local file name in the ./checkpoints cache",
-            "type": "state_dict or tensors",
+            "model": "How to build a model that matches the checkpoint",
             "description": "What the checkpoint contains and where it fits in the session"
         },
-        "naming": "Keys start with the session code, e.g. SE04_mobilenet"
+        "how_to_publish": "python tools/train_checkpoints.py --upload (see the script's docstring)"
+    },
+    "SE04_mobilenet": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE04_mobilenet.pt",
+        "filename": "SE04_mobilenet.pt",
+        "model": "utils.models.MobileNetV1(n_classes=6, in_channels=1)",
+        "description": "MobileNetV1 trained from scratch on NEU-CLS (128×128 grayscale, utils.data.neu_transforms)"
+    },
+    "SE04_resnet18": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE04_resnet18.pt",
+        "filename": "SE04_resnet18.pt",
+        "model": "utils.models.resnet18_classifier(n_classes=6)",
+        "description": "ImageNet ResNet-18 fine-tuned on NEU-CLS (neu_transforms(..., pretrained=True))"
+    },
+    "SE05_unet_cracks": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE05_unet_cracks.pt",
+        "filename": "SE05_unet_cracks.pt",
+        "model": "utils.models.UNet(in_channels=3, out_channels=1, base=32)",
+        "description": "U-Net trained from scratch on DeepCrack"
+    },
+    "SE05_resnet_unet_cracks": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE05_resnet_unet_cracks.pt",
+        "filename": "SE05_resnet_unet_cracks.pt",
+        "model": "utils.models.ResNetUNet(out_channels=1)",
+        "description": "U-Net with an ImageNet ResNet-18 encoder fine-tuned on DeepCrack"
+    },
+    "SE05_unet_isic": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE05_unet_isic.pt",
+        "filename": "SE05_unet_isic.pt",
+        "model": "utils.models.UNet(in_channels=3, out_channels=1, base=32)",
+        "description": "U-Net trained from scratch on ISIC 2016"
+    },
+    "SE05_resnet_unet_isic": {
+        "url": "https://github.com/CLDiego/uom_fse_dl_workshop/releases/download/v2-checkpoints/SE05_resnet_unet_isic.pt",
+        "filename": "SE05_resnet_unet_isic.pt",
+        "model": "utils.models.ResNetUNet(out_channels=1)",
+        "description": "U-Net with an ImageNet ResNet-18 encoder fine-tuned on ISIC 2016"
     }
 }
