@@ -1,22 +1,32 @@
 ![Workshop Banner](https://github.com/CLDiego/uom_fse_dl_workshop/blob/main/figs/banner.png)
 
-[![Version](https://img.shields.io/badge/version-1.5.0-blue?logo=github)](https://github.com/CLDiego/uom_fse_dl_workshop)
-<!-- [![GitHub Pages](https://img.shields.io/badge/View%20Site-GitHub%20Pages-blue?logo=github)](https://cldiego.github.io/uom_fse_dl_workshop/) -->
+[![Version](https://img.shields.io/badge/version-2.0-blue?logo=github)](https://github.com/CLDiego/uom_fse_dl_workshop)
 
 # Deep Learning with PyTorch – Workshop
 
 ## Overview 📋
 
-This hands-on workshop introduces the fundamentals of deep learning using PyTorch. Participants will learn by building real models and solving practical tasks across two sessions at **Nancy Rothwell – 2A.011 M&T**, on **23 February** and **2 March 2025**.
+A hands-on, two-day introduction to deep learning with PyTorch for postgraduate researchers and staff in the Faculty of
+Science and Engineering at The University of Manchester. Every session is built around **real research data** (aerodynamic
+noise, heart sounds, steel defects, cracks in concrete, satellite images, industrial inspection) and current PyTorch practice.
+
+**Dates and venue:** to be announced.
 
 ### What You'll Learn
 
-* Core PyTorch concepts (tensors, autograd, GPU usage)
-* Building and training artificial neural networks and autoencoders
-* Implementing CNNs for image classification tasks
-* Applying transfer learning with pre-trained models for image segmentation
-* Working with real-world datasets for classification, regression, and anomaly detection
-* Understanding data preprocessing, augmentation, and normalisation techniques
+* Core PyTorch: tensors, autograd, `Dataset`/`DataLoader`, GPUs
+* Neural networks from a single neuron to multi-layer perceptrons, and why non-linearity matters
+* The modern training loop: AdamW, learning-rate schedules, gradient clipping, mixed precision, early stopping, checkpoints
+* Convolutional networks for image classification, built from scratch and pretrained
+* Transfer learning for image segmentation (U-Net with a pretrained encoder)
+* Attention, Vision Transformers and foundation models for few-shot learning and anomaly detection
+* Using AI coding assistants productively, responsibly, and with verification
+
+### How the Sessions Work
+
+Each session has a **code-along notebook** (`SE##_CA_*.ipynb`) and a **solution notebook** (`solutions/SE##_SL_*.ipynb`).
+Most cells are ready to run: read, predict, run, and change one value (🔧 **CHANGE ME**). Exercises are short (one to three
+lines), each with a ✅ self-check and a collapsible solution, so nobody falls behind.
 
 ---
 
@@ -38,7 +48,7 @@ Colab provides a free, GPU-enabled environment and is the **primary platform** f
    * Open [Google Colab](https://colab.research.google.com/).
    * Use **File > Upload Notebook** to load it.
 2. Enable GPU: **Runtime > Change runtime type > Hardware Accelerator > GPU**
-3. Run the first setup cell to install all required dependencies.
+3. Run the first setup cell: it downloads the workshop helper files and installs anything missing.
 
 📘 [Colab Tips](https://colab.research.google.com/notebooks/basic_features_overview.ipynb) | [Colab FAQ](https://research.google.com/colaboratory/faq.html)
 
@@ -93,105 +103,117 @@ jupyter notebook
 
 Then open any `SE##_CA_*.ipynb` notebook and run the first setup cell.
 
+> **Running on the University's CSF3 cluster?** Load a GPU-enabled PyTorch module or your own environment and start Jupyter on a GPU node (never on the login node); see the [CSF3 PyTorch documentation](https://ri.itservices.manchester.ac.uk/csf3/software/applications/pytorch/).
+
 ---
 
 ## Workshop Schedule 🧠
 
-### Day 1 – 23 February (Sessions 1–3)
+**Before Day 1 (optional, 15 min):** [`SE00_Python_refresher.ipynb`](SE00_Python_refresher.ipynb), a NumPy and Pandas refresher. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE00_Python_refresher.ipynb)
 
-| Time            | Activity                                         | Notebook |
-| --------------- | ------------------------------------------------ | -------- |
-| 08:30           | Registration, setup & troubleshooting            | |
-| 09:00 – 10:15   | **Session 1:** Introduction to PyTorch           | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
-| 10:15 – 10:30   | Break                                            | |
-| 10:30 – 11:45   | **Session 2:** Artificial Neural Networks        | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
-| 11:45 – 12:45   | Lunch                                            | |
-| 12:45 – 14:00   | **Session 3:** Training Neural Networks          | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
+### Day 1: Foundations
 
-### Day 2 – 2 March (Sessions 4–5)
+| Time | Session | Notebook |
+| --- | --- | --- |
+| 08:30 | Registration, setup and troubleshooting | |
+| 09:00 – 10:00 | **SE01 PyTorch through real data**: tensors from images, signals and tables; autograd; GPUs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
+| 10:00 – 10:15 | Break | |
+| 10:15 – 11:15 | **SE02 Neural networks on airfoil noise**: from linear regression to an MLP | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
+| 11:15 – 12:30 | **SE03 The modern training loop**: autoencoder anomaly detection on heart sounds | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
+| 12:30 – 13:15 | Lunch | |
+| 13:15 – 14:00 | **SE07 AI-assisted coding for research**: tools, rules, prompting and verification | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE07_CA_AI_Assisted_Coding.ipynb) |
 
-| Time            | Activity                                                  | Notebook |
-| --------------- | --------------------------------------------------------- | -------- |
-| 08:30           | Setup continuation                                        | |
-| 09:00 – 10:30   | **Session 4:** Convolutional Neural Networks (CNNs)       | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_Convolutional_Neural_Networks.ipynb) |
-| 10:30 – 10:45   | Break                                                     | |
-| 10:45 – 12:00   | **Session 5:** Transfer Learning & Image Segmentation     | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Transfer_Learning.ipynb) |
-| 12:00 – 13:00   | Lunch                                                     | |
-| 13:00 – 14:00   | Wrap-up, discussion & Q&A                                 | |
+### Day 2: Images and Modern Architectures
 
-> Light refreshments and lunch will be provided on both days.
+| Time | Session | Notebook |
+| --- | --- | --- |
+| 09:00 – 10:15 | **SE04 CNNs for engineering images**: steel-defect classification, MobileNet, pretrained ResNet | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_Convolutional_Neural_Networks.ipynb) |
+| 10:15 – 10:30 | Break | |
+| 10:30 – 11:45 | **SE05 Transfer learning for segmentation**: crack (or skin-lesion) segmentation with U-Net | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Transfer_Learning.ipynb) |
+| 11:45 – 12:30 | Lunch | |
+| 12:30 – 13:45 | **SE06 Attention, ViTs and foundation models**: few-shot learning and training-free anomaly detection | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE06_CA_Attention_and_Foundation_Models.ipynb) |
+| 13:45 – 14:00 | Wrap-up: where next (CSF3, your own data), Q&A | |
+
+> Session 07 runs on Day 1 so that assistants can be used, and verified, throughout Day 2.
 
 ---
 
 ## Learning Outcomes 🎯
 
-By the end of the workshop, you'll be able to:
+By the end of the workshop you will be able to:
 
-* Implement deep learning models using PyTorch
-* Build and train artificial neural networks and autoencoders
-* Apply CNNs for image classification tasks
-* Use transfer learning with pre-trained models for image segmentation
-* Work with real-world datasets for classification, regression, and anomaly detection tasks
-* Understand data preprocessing, augmentation, and normalisation techniques
+* Turn research data (images, signals, tables) into PyTorch tensors and data pipelines
+* Build, train and evaluate MLPs, autoencoders, CNNs, U-Nets and Vision Transformers
+* Apply current training practice and avoid data leakage and other common pitfalls
+* Reuse pretrained and foundation models when labelled data is scarce
+* Evaluate models honestly (held-out test sets, appropriate metrics, per-class results)
+* Use AI coding assistants within University rules and verify what they produce
 
 ---
 
 ## Datasets 📊
 
-You'll work with the following datasets across the sessions:
+| Session | Dataset | Task | Licence / terms |
+| --- | --- | --- | --- |
+| SE01 | ATLAS Higgs Boson Machine Learning Challenge (CERN, 2014) | tabular data pipeline | see the CERN Open Data portal |
+| SE01, SE03 | HLS-CMDS heart and lung sounds (Torabi et al., 2025) | signal processing, anomaly detection | CC BY 4.0 |
+| SE02, SE07 | NASA Airfoil Self-Noise (Brooks et al., 1989) | non-linear regression | CC BY 4.0 |
+| SE01, SE04, SE06 | NEU-CLS steel surface defects (Northeastern University) | image classification, few-shot learning | research use |
+| SE05 | DeepCrack (Liu et al., 2019) | crack segmentation | non-commercial research and education |
+| SE05 (option) | ISIC 2016 skin lesions | lesion segmentation | ISIC terms of use |
+| SE04 (take-home), SE06 | EuroSAT (Helber et al., 2019) | satellite land-cover classification | MIT |
+| SE06 | MVTec AD (Bergmann et al., 2019) | industrial anomaly detection | CC BY-NC-SA 4.0 |
 
-| Dataset | Task |
-| ------- | ---- |
-| **Higgs Boson Dataset** | Binary classification with high-energy physics data |
-| **Heart & Lung Sounds (HLS-CMDS)** | Anomaly detection using autoencoders |
-| **NEU Surface Defects Dataset** | CNN-based image classification |
-| **ISIC Skin Lesion Dataset** | Medical image segmentation using U-Net and transfer learning |
+Datasets are downloaded automatically by the notebooks. Small copies of the airfoil data and two heart-sound clips are included
+in `training_data/` so Day 1 does not depend on external servers.
 
 ---
 
 ## Repository Structure 📁
 
 ```
-UoM_fse_dl_workshop/
-├── SE##_CA_*.ipynb      # Code-along notebooks for live exercises
-├── solutions/           # Completed notebooks with full implementations
-├── figs/                # Figures and diagrams
-└── utils/               # Helper tools used throughout the workshop
-    ├── plotting/
-    ├── data/
-    ├── ml/
-    └── solutions.json
+uom_fse_dl_workshop/
+├── SE00_Python_refresher.ipynb   # optional pre-reading
+├── SE##_CA_*.ipynb               # code-along notebooks (generated from the solutions)
+├── solutions/SE##_SL_*.ipynb     # solution notebooks
+├── docs/                         # handouts (AI coding cheat sheet)
+├── figs/                         # figures and banners
+├── slides/                       # session slides
+├── training_data/                # small bundled datasets
+├── tools/                        # notebook build, branch and checkpoint scripts
+├── tests/                        # tests for the helper package and notebooks
+└── utils/                        # helper package used by the notebooks
+    ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
 
 ---
 
 ## Prerequisites 🔧
 
-* Basic Python programming skills
-* Familiarity with Jupyter Notebooks, NumPy, and Pandas
-* Understanding of core ML concepts (e.g., loss functions, model evaluation)
-* No PyTorch experience required!
-* (Optional) Background in linear algebra and calculus is beneficial
+* Basic Python programming
+* Some familiarity with NumPy and Pandas (or work through `SE00_Python_refresher.ipynb`)
+* Basic machine learning ideas (training/test data, loss functions) are helpful but not required
+* No PyTorch experience required
 
 ---
 
+## Where Next? 🚀
+
+* **Run on the University's GPUs:** the [CSF3](https://ri.itservices.manchester.ac.uk/csf3/) offers GPU nodes for research; see its [PyTorch page](https://ri.itservices.manchester.ac.uk/csf3/software/applications/pytorch/).
+* **Pretrained models:** [`timm`](https://huggingface.co/docs/timm), [torchvision models](https://pytorch.org/vision/stable/models.html), [Hugging Face Hub](https://huggingface.co/models), [`segmentation_models_pytorch`](https://github.com/qubvel-org/segmentation_models.pytorch)
+* **AI-assisted coding:** [cheat sheet](docs/ai_coding_cheatsheet.md) and the University's [AI guidelines](https://www.staffnet.manchester.ac.uk/ai-hub/guidelines/)
+
 ## Additional Resources 📚
 
-### PyTorch & Models
+* [PyTorch documentation](https://pytorch.org/docs/stable/) and [tutorials](https://pytorch.org/tutorials/)
+* [Dive into Deep Learning](https://d2l.ai/) (free textbook with PyTorch code)
+* [Practical Deep Learning for Coders (fast.ai)](https://course.fast.ai/)
+* [CNN Explainer](https://poloclub.github.io/cnn-explainer/) (interactive)
 
-* [PyTorch Docs](https://pytorch.org/docs/stable/)
-* [torchvision Models](https://pytorch.org/vision/stable/models.html)
-* [PyTorch Hub](https://pytorch.org/hub/)
-* [Hugging Face Models](https://huggingface.co/models)
+---
 
-### Visual Tools
+## For Maintainers 🧰
 
-* [CNN Explainer](https://poloclub.github.io/cnn-explainer/)
-* [Distill Feature Visualization](https://distill.pub/2017/feature-visualization/)
-* [TensorBoard for PyTorch](https://pytorch.org/docs/stable/tensorboard.html)
-
-### Courses & Books
-
-* [Deep Learning with PyTorch (60-min Blitz)](https://pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)
-* [Fast.ai Course](https://course.fast.ai/)
-* [Dive into Deep Learning](https://d2l.ai/)
+The code-along notebooks are generated from the solution notebooks (`python tools/build_notebooks.py`), and development
+branches are switched back to `main` with `python tools/set_branch.py main`. Run the tests with `pytest`. Catch-up
+checkpoints are trained and published with `python tools/train_checkpoints.py --upload`. See [VERSIONING.md](VERSIONING.md).
