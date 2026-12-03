@@ -1,5 +1,6 @@
 utils/__init__.py
 utils/__version__.py
+utils/ai_coding.py
 utils/checkpoints.json
 utils/core.py
 utils/helpers.py
@@ -9,6 +10,7 @@ utils/solutions.json
 utils/data/__init__.py
 utils/data/datasets.json
 utils/data/download.py
+utils/data/foundation.py
 utils/data/hls.py
 utils/data/images.py
 utils/data/loaders.py

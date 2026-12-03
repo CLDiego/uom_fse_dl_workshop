@@ -1,5 +1,6 @@
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/__init__.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/__version__.py
+https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/ai_coding.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/checkpoints.json
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/core.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/helpers.py
@@ -9,6 +10,7 @@ https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/solutio
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/__init__.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/datasets.json
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/download.py
+https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/foundation.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/hls.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/images.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/loaders.py
