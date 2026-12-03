@@ -267,22 +267,35 @@ class ExerciseChecker:
 
         return True
 
-    def _check_transforms(self, student_transform, expected, key: str, exercise_data: dict) -> bool:
-        """Validate image transformation configurations"""
-        import torchvision.transforms as T
+    @staticmethod
+    def _transform_name(t) -> str:
+        return t.__class__.__name__
 
+    def _check_transforms(self, student_transform, expected, key: str, exercise_data: dict) -> bool:
+        """Validate image transformation configurations.
+
+        Works with both ``torchvision.transforms`` (v1) and
+        ``torchvision.transforms.v2`` because transforms are matched by class
+        name rather than by import path.
+        """
         # Check transform type
-        if not isinstance(student_transform, T.Compose):
-            self._print_error(f"{key} should be a transforms.Compose object")
+        if self._transform_name(student_transform) != 'Compose' or not hasattr(student_transform, 'transforms'):
+            self._print_error(f"{key} should be a transforms.Compose (or transforms.v2.Compose) object")
             self._show_relevant_hint(exercise_data["hints"], key)
             return False
 
-        # Check for required transform components
-        transform_list = student_transform.transforms
-        transform_names = [t.__class__.__name__ for t in transform_list]
+        transform_list = list(student_transform.transforms)
+        transform_names = [self._transform_name(t) for t in transform_list]
+
+        def find(*names):
+            return [t for t in transform_list if self._transform_name(t) in names]
+
+        # v2 replaces ToTensor() with ToImage() + ToDtype(..., scale=True)
+        equivalents = {'ToTensor': ('ToTensor', 'ToImage', 'ToImageTensor')}
 
         for required_transform in expected.get("contains", []):
-            if required_transform not in transform_names:
+            accepted = equivalents.get(required_transform, (required_transform,))
+            if not any(name in transform_names for name in accepted):
                 self._print_error(
                     f"{key} missing {required_transform} transform")
                 self._show_relevant_hint(exercise_data["hints"], key)
@@ -290,22 +303,23 @@ class ExerciseChecker:
 
         # Check specific transform parameters
         if "resize_size" in expected:
-            resize_transforms = [
-                t for t in transform_list if isinstance(t, T.Resize)]
+            resize_transforms = find('Resize')
             if not resize_transforms:
                 self._print_error(f"{key} should include a Resize transform")
                 self._show_relevant_hint(exercise_data["hints"], key)
                 return False
             resize_size = resize_transforms[0].size
-            if resize_size != tuple(expected["resize_size"]) and resize_size != expected["resize_size"][0]:
+            if isinstance(resize_size, list):
+                resize_size = tuple(resize_size)
+            target = tuple(expected["resize_size"])
+            if resize_size != target and resize_size != target[0] and resize_size != (target[0],):
                 self._print_error(
                     f"{key} has incorrect resize size. Expected {expected['resize_size']}")
                 self._show_relevant_hint(exercise_data["hints"], key)
                 return False
 
         if "crop_size" in expected:
-            crop_transforms = [t for t in transform_list
-                               if isinstance(t, T.CenterCrop) or isinstance(t, T.RandomCrop)]
+            crop_transforms = find('CenterCrop', 'RandomCrop')
             if not crop_transforms:
                 self._print_error(f"{key} should include a crop transform")
                 self._show_relevant_hint(exercise_data["hints"], key)
@@ -317,8 +331,7 @@ class ExerciseChecker:
                 return False
 
         if "flip_probability" in expected:
-            flip_transforms = [t for t in transform_list if isinstance(
-                t, T.RandomHorizontalFlip)]
+            flip_transforms = find('RandomHorizontalFlip')
             if not flip_transforms:
                 self._print_error(
                     f"{key} should include a RandomHorizontalFlip transform")
@@ -331,8 +344,7 @@ class ExerciseChecker:
                 return False
 
         if "rotation_degrees" in expected:
-            rotate_transforms = [
-                t for t in transform_list if isinstance(t, T.RandomRotation)]
+            rotate_transforms = find('RandomRotation')
             if not rotate_transforms:
                 self._print_error(
                     f"{key} should include a RandomRotation transform")
@@ -347,8 +359,7 @@ class ExerciseChecker:
                 return False
 
         if "norm_mean" in expected or "norm_std" in expected:
-            norm_transforms = [
-                t for t in transform_list if isinstance(t, T.Normalize)]
+            norm_transforms = find('Normalize')
             if not norm_transforms:
                 self._print_error(
                     f"{key} should include a Normalize transform")

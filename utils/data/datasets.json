@@ -125,6 +125,15 @@
     },
 
     "// REGRESSION DATASETS": {},
+    "airfoil self-noise": {
+        "url": "https://archive.ics.uci.edu/static/public/291/airfoil+self+noise.zip",
+        "filename": "airfoil_self_noise.zip",
+        "description": "NASA Airfoil Self-Noise: 1,503 wind-tunnel measurements of scaled sound pressure level (dB) for NACA 0012 airfoil sections at different frequencies, angles of attack, chord lengths, free-stream velocities and suction-side displacement thicknesses",
+        "website": "https://archive.ics.uci.edu/dataset/291/airfoil+self+noise",
+        "authors": ["Thomas Brooks", "D. Pope", "Michael Marcolini"],
+        "year": 1989,
+        "category": "regression"
+    },
     "challenger": {
         "url": "https://archive.ics.uci.edu/static/public/92/challenger+usa+space+shuttle+o+ring.zip",
         "description": "Challenger USA Space Shuttle O-Ring dataset for predicting the failure of O-rings",

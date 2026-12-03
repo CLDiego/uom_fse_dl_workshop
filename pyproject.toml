@@ -1,23 +1,42 @@
 [project]
 name = "uom-fse-dl-workshop"
-version = "0.1.0"
-description = "Add your description here"
+version = "2.0.0.dev0"
+description = "Hands-on deep learning with PyTorch workshop for researchers in the Faculty of Science and Engineering, The University of Manchester"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.11"
 dependencies = [
     "albumentations>=2.0.8",
+    "huggingface-hub>=0.30.0",
     "ipykernel>=7.2.0",
     "ipympl>=0.10.0",
     "jupyter>=1.1.1",
+    "librosa>=0.11.0",
     "matplotlib>=3.10.8",
     "numpy>=2.4.2",
     "pandas>=3.0.0",
     "plotly>=6.5.2",
+    "pyyaml>=6.0",
     "requests>=2.32.5",
     "scikit-learn>=1.8.0",
+    "tensorboard>=2.19.0",
+    "timm>=1.0.15",
     "torch>=2.10.0",
     "torchaudio>=2.10.0",
+    "torchmetrics>=1.7.0",
     "torchvision>=0.25.0",
     "tqdm>=4.67.3",
+    "ucimlrepo>=0.0.7",
     "urllib3>=2.6.3",
 ]
+
+[project.optional-dependencies]
+extras = [
+    "medmnist>=3.0.2",
+    "segmentation-models-pytorch>=0.5.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

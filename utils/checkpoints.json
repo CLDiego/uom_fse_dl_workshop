@@ -1,0 +1,12 @@
+{
+    "// DOCUMENTATION": {
+        "description": "Catch-up checkpoints for the UoM Deep Learning Workshop, loaded with utils.catch_up(key)",
+        "format": {
+            "url": "Direct download URL (GitHub release asset)",
+            "filename": "Local file name in the ./checkpoints cache",
+            "type": "state_dict or tensors",
+            "description": "What the checkpoint contains and where it fits in the session"
+        },
+        "naming": "Keys start with the session code, e.g. SE04_mobilenet"
+    }
+}

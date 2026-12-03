@@ -50,7 +50,7 @@ Colab provides a free, GPU-enabled environment and is the **primary platform** f
 
 #### Requirements
 
-* Python 3.14+
+* Python 3.11+
 * `pip` or [`uv`](https://docs.astral.sh/uv/) (recommended for faster installs)
 
 #### Setup Steps

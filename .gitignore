@@ -6,3 +6,6 @@ torch_fse/
 uv.lock
 .python-version
 .DS_Store
+checkpoints/
+runs/
+.venv/
