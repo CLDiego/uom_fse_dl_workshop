@@ -151,3 +151,25 @@ def test_manifest_lists_every_helper_file():
             assert path.relative_to(ROOT).as_posix() in listed
     urls = (ROOT / 'colab_utils.txt').read_text().split()
     assert len(urls) == len(listed) and all(u.endswith(tuple(listed)) for u in urls)
+
+
+def test_fills_from_cell_metadata_keep_solutions_clean(tmp_path, monkeypatch):
+    cell = _code('# Exercise 2: grads\nloss.backward()  # backprop\nstep()\n')
+    cell['metadata'] = {'workshop': {'fills': [{'line': 'loss.backward()  # backprop', 'blank': '___              # backprop'}]}}
+    hidden = _code('assert ok\n')
+    hidden['metadata'] = {'workshop': {'sl_only': True}}
+    sl = tmp_path / 'solutions' / 'SE09_SL_Meta.ipynb'
+    sl.parent.mkdir()
+    sl.write_text(json.dumps(_nb([cell, hidden])))
+    monkeypatch.setattr(build_notebooks, 'ROOT', tmp_path)
+    _, ca, blanks = build_notebooks.build(sl)
+    sources = [''.join(c['source']) for c in ca['cells']]
+    assert blanks == 1 and '___              # backprop' in sources[0]
+    assert 'loss.backward()  # backprop' in sources[1]                 # solution reveal is the clean code
+    assert len(ca['cells']) == 2                                        # sl_only cell dropped
+    assert 'workshop' not in ca['cells'][0]['metadata']                 # no authoring metadata in CA
+
+
+def test_solution_notebooks_contain_no_authoring_markers():
+    for path in (ROOT / 'solutions').glob('SE*_SL_*.ipynb'):
+        assert '@fill' not in path.read_text() and '@sl-only' not in path.read_text(), path.name

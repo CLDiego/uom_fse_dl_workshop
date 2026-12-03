@@ -4,12 +4,18 @@ Build the code-along (CA) notebooks from the solution (SL) notebooks.
 
 The solution notebooks in ``solutions/`` are the single source of truth. Each
 ``solutions/SE##_SL_<name>.ipynb`` produces ``SE##_CA_<name>.ipynb`` in the
-repository root by applying these authoring markers:
+repository root. What to blank out is stored in each code cell's metadata, so
+the solution notebooks contain only clean, runnable code:
 
-* ``<code>  # @fill <replacement>`` on a line: in the CA notebook the line
-  becomes ``<replacement>`` (default ``___``), keeping its indentation.
-* ``# @sl-only`` as the first line of a code cell: the cell is left out of the
-  CA notebook (e.g. solution-only checks).
+* ``cell.metadata.workshop.fills``: a list of ``{"line": ..., "blank": ...}``.
+  Every source line equal to ``line`` becomes ``blank`` in the CA notebook
+  (e.g. ``loss.backward()`` → ``___``).
+* ``cell.metadata.workshop.sl_only: true``: the cell is left out of the CA
+  notebook (e.g. solution-only checks).
+
+Inline markers are still understood for quick edits: a line ending in
+``# @fill <replacement>`` becomes ``<replacement>`` (default ``___``), keeping its
+indentation, and a code cell starting with ``# @sl-only`` is dropped.
 * A code cell whose first line is ``# Exercise N: ...`` is followed, in the CA
   notebook, by a collapsed "Show solution" markdown cell with the solution code.
 
@@ -61,15 +67,23 @@ def strip_markers(code: str) -> str:
     return '\n'.join(MARKER.sub('', line) for line in code.split('\n'))
 
 
-def to_code_along(code: str) -> str:
+def to_code_along(code: str, fills=()) -> str:
+    """Blank out the exercise lines of a solution cell."""
+    replacements = {f['line']: f['blank'] for f in fills}
     out = []
     for line in code.split('\n'):
         match = FILL.match(line)
-        if match:
+        if line in replacements:
+            out.append(replacements[line])
+        elif match:
             out.append(match['indent'] + (match['text'] or '___'))
         else:
             out.append(line)
     return '\n'.join(out)
+
+
+def _workshop_meta(cell: dict) -> dict:
+    return cell.get('metadata', {}).get('workshop', {})
 
 
 def solution_cell(session: str, number: str, code: str) -> dict:
@@ -103,9 +117,15 @@ def build(sl_path: Path) -> tuple:
         if cell['cell_type'] != 'code':
             cells.append(cell)
             continue
-        if SL_ONLY.match(src.lstrip()):
+        meta = _workshop_meta(cell)
+        if meta.get('sl_only') or SL_ONLY.match(src.lstrip()):
             continue
-        ca_src = to_code_along(src)
+        fills = meta.get('fills', [])
+        missing = [f['line'] for f in fills if f['line'] not in src.split('\n')]
+        if missing:
+            raise ValueError(f'{sl_path.name}: fill line(s) not found in cell: {missing}')
+        ca_src = to_code_along(src, fills)
+        cell['metadata'] = {k: v for k, v in cell.get('metadata', {}).items() if k != 'workshop'}
         blanks += ca_src.count('___')
         cell['source'] = _as_lines(ca_src)
         cell['outputs'] = []
