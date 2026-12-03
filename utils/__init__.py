@@ -35,12 +35,12 @@ def import_all_modules(package_name):
 modules = import_all_modules(__package__)
 
 # Code-along helpers available directly as utils.show_solution / utils.catch_up
-from .core import find_project_root, ExerciseChecker, QuizManager
+from .core import find_project_root, ExerciseChecker, QuizManager, check
 from .helpers import show_solution, catch_up, list_checkpoints
 from .ml.reproducibility import set_seed, get_device
 
 # Collect all public members (those not starting with _)
-__all__ = ['find_project_root', 'ExerciseChecker', 'QuizManager',
+__all__ = ['find_project_root', 'ExerciseChecker', 'QuizManager', 'check',
            'show_solution', 'catch_up', 'list_checkpoints', 'set_seed', 'get_device']
 for module in modules.values():
     if hasattr(module, '__all__'):

@@ -59,6 +59,14 @@ def _find_solution_notebook(session: str) -> dict:
     raise FileNotFoundError(f'No solution notebook found for session {session}')
 
 
+_FILL_MARKER = re.compile(r'\s*#\s*@fill\b.*$')
+
+
+def strip_markers(source: str) -> str:
+    """Remove the ``# @fill ...`` authoring markers from solution code."""
+    return '\n'.join(_FILL_MARKER.sub('', line) for line in source.split('\n'))
+
+
 def _extract_exercise(notebook: dict, exercise: int) -> Optional[str]:
     pattern = re.compile(rf'^#\s*Exercise\s+{exercise}\b', re.MULTILINE)
     for cell in notebook.get('cells', []):
@@ -66,7 +74,7 @@ def _extract_exercise(notebook: dict, exercise: int) -> Optional[str]:
             continue
         source = ''.join(cell.get('source', []))
         if pattern.search(source):
-            return source
+            return strip_markers(source)
     return None
 
 

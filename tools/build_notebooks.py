@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""
+Build the code-along (CA) notebooks from the solution (SL) notebooks.
+
+The solution notebooks in ``solutions/`` are the single source of truth. Each
+``solutions/SE##_SL_<name>.ipynb`` produces ``SE##_CA_<name>.ipynb`` in the
+repository root by applying these authoring markers:
+
+* ``<code>  # @fill <replacement>`` on a line: in the CA notebook the line
+  becomes ``<replacement>`` (default ``___``), keeping its indentation.
+* ``# @sl-only`` as the first line of a code cell: the cell is left out of the
+  CA notebook (e.g. solution-only checks).
+* A code cell whose first line is ``# Exercise N: ...`` is followed, in the CA
+  notebook, by a collapsed "Show solution" markdown cell with the solution code.
+
+Only solution notebooks whose metadata contains ``{"workshop": {"build_ca": true}}``
+are processed, so sessions can be migrated to this workflow one at a time.
+
+CA notebooks are written without outputs. Links to ``solutions/SE##_SL_`` in
+markdown are rewritten to the matching CA notebook.
+
+Usage::
+
+    python tools/build_notebooks.py           # rebuild all CA notebooks
+    python tools/build_notebooks.py --check   # exit 1 if any CA notebook is stale
+    python tools/build_notebooks.py SE02      # rebuild one session
+"""
+
+from __future__ import annotations
+
+import argparse
+import copy
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOLUTIONS = ROOT / 'solutions'
+
+FILL = re.compile(r'^(?P<indent>\s*)(?P<code>.*?)\s*#\s*@fill(?:\s+(?P<text>.*?))?\s*$')
+EXERCISE = re.compile(r'^#\s*Exercise\s+(?P<num>\d+)\b')
+SL_ONLY = re.compile(r'^#\s*@sl-only\b')
+MARKER = re.compile(r'\s*#\s*@fill\b.*$')
+
+#: Upper bound on blanks per code-along notebook (keeps typing time short).
+MAX_BLANKS = 10
+
+
+def _source(cell: dict) -> str:
+    src = cell.get('source', '')
+    return ''.join(src) if isinstance(src, list) else src
+
+
+def _as_lines(text: str) -> list:
+    lines = text.split('\n')
+    return [line + '\n' for line in lines[:-1]] + ([lines[-1]] if lines[-1] else [])
+
+
+def strip_markers(code: str) -> str:
+    return '\n'.join(MARKER.sub('', line) for line in code.split('\n'))
+
+
+def to_code_along(code: str) -> str:
+    out = []
+    for line in code.split('\n'):
+        match = FILL.match(line)
+        if match:
+            out.append(match['indent'] + (match['text'] or '___'))
+        else:
+            out.append(line)
+    return '\n'.join(out)
+
+
+def solution_cell(session: str, number: str, code: str) -> dict:
+    body = (
+        '<details>\n'
+        f'<summary>💡 <b>Stuck? Click to reveal the solution to Exercise {number}</b></summary>\n\n'
+        f'```python\n{strip_markers(code).strip()}\n```\n\n'
+        f'Or run `utils.show_solution("{session}", {number}, insert=True)` to paste it into a new cell.\n'
+        '</details>'
+    )
+    return {'cell_type': 'markdown', 'metadata': {}, 'source': _as_lines(body)}
+
+
+def build(sl_path: Path) -> tuple:
+    """Return ``(ca_path, ca_notebook, n_blanks)`` for a solution notebook."""
+    session = sl_path.name.split('_')[0]
+    ca_path = ROOT / sl_path.name.replace('_SL_', '_CA_')
+    sl = json.loads(sl_path.read_text(encoding='utf-8'))
+    ca = copy.deepcopy(sl)
+    cells, blanks = [], 0
+
+    for cell in sl['cells']:
+        cell = copy.deepcopy(cell)
+        cell.pop('id', None)
+        src = _source(cell)
+        if cell['cell_type'] == 'markdown':
+            src = re.sub(r'solutions/(SE\d+)_SL_', r'\1_CA_', src)
+            cell['source'] = _as_lines(src)
+            cells.append(cell)
+            continue
+        if cell['cell_type'] != 'code':
+            cells.append(cell)
+            continue
+        if SL_ONLY.match(src.lstrip()):
+            continue
+        ca_src = to_code_along(src)
+        blanks += ca_src.count('___')
+        cell['source'] = _as_lines(ca_src)
+        cell['outputs'] = []
+        cell['execution_count'] = None
+        cells.append(cell)
+        match = EXERCISE.match(src.lstrip())
+        if match:
+            cells.append(solution_cell(session, match['num'], src))
+
+    ca['cells'] = cells
+    ca.setdefault('metadata', {})
+    ca['nbformat'], ca['nbformat_minor'] = sl.get('nbformat', 4), max(sl.get('nbformat_minor', 5), 5)
+    for i, cell in enumerate(ca['cells']):
+        cell['id'] = f'{session.lower()}-{i:03d}'
+    return ca_path, ca, blanks
+
+
+def _is_managed(sl_path: Path) -> bool:
+    meta = json.loads(sl_path.read_text(encoding='utf-8')).get('metadata', {})
+    return bool(meta.get('workshop', {}).get('build_ca'))
+
+
+def dumps(notebook: dict) -> str:
+    return json.dumps(notebook, indent=1, ensure_ascii=False) + '\n'
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('sessions', nargs='*', help='Session codes to build, e.g. SE01 SE02 (default: all)')
+    parser.add_argument('--check', action='store_true', help='Only check that CA notebooks are up to date')
+    args = parser.parse_args(argv)
+
+    sources = [p for p in sorted(SOLUTIONS.glob('SE*_SL_*.ipynb')) if _is_managed(p)]
+    if args.sessions:
+        sources = [p for p in sources if p.name.split('_')[0] in args.sessions]
+
+    status = 0
+    for sl_path in sources:
+        ca_path, ca, blanks = build(sl_path)
+        text = dumps(ca)
+        over = ' ⚠️  over budget' if blanks > MAX_BLANKS else ''
+        if args.check:
+            current = ca_path.read_text(encoding='utf-8') if ca_path.exists() else ''
+            if current != text:
+                print(f'✗ {ca_path.name} is out of date (run tools/build_notebooks.py)')
+                status = 1
+            else:
+                print(f'✓ {ca_path.name} ({blanks} blanks){over}')
+        else:
+            ca_path.write_text(text, encoding='utf-8')
+            print(f'Built {ca_path.name}: {blanks} blanks{over}')
+    return status
+
+
+if __name__ == '__main__':
+    sys.exit(main())

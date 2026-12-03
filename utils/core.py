@@ -15,6 +15,37 @@ def find_project_root() -> Path:
     raise FileNotFoundError("Project root not found")
 
 
+def check(condition, ok_msg: str = "Looks good!", hint: str = None) -> bool:
+    """Friendly self-check for code-along exercises.
+
+    Args:
+        condition: A boolean, or a zero-argument callable returning one. Use a
+            callable (e.g. ``lambda: x.shape == (3, 4)``) so that a missing
+            variable shows a hint instead of a stack trace.
+        ok_msg: Message printed when the check passes.
+        hint: Message printed when the check fails.
+
+    Returns:
+        True if the check passed, False otherwise.
+    """
+    error = None
+    try:
+        passed = bool(condition() if callable(condition) else condition)
+    except Exception as exc:  # e.g. NameError before the exercise is done
+        passed = False
+        error = f"{type(exc).__name__}: {exc}"
+
+    if passed:
+        print(f"✅ {ok_msg}")
+    else:
+        print("❌ Not quite yet.")
+        if hint:
+            print(f"💡 Hint: {hint}")
+        if error:
+            print(f"   ({error})")
+    return passed
+
+
 class QuizManager:
     """Utility class for managing interactive quizzes"""
 
