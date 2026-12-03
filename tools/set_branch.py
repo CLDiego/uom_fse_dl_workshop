@@ -4,8 +4,8 @@ Point every workshop notebook at a branch of the repository, and keep the Colab
 download manifests in sync.
 
 Each notebook's first code cell sets ``REPO_BRANCH = "<branch>"`` (the branch the
-helper files are downloaded from on Colab) and its "Open in Colab" badge links to
-``.../blob/<branch>/...``. Development happens on a branch such as ``dev-v2``;
+helper files are downloaded from on Colab), its "Open in Colab" badge links to
+``.../blob/<branch>/...`` and its images are embedded from ``.../raw/<branch>/...``. Development happens on a branch such as ``dev-v2``;
 before (or right after) merging into ``main`` everything must point at ``main``.
 
 The script also regenerates ``colab_files.txt`` (relative paths of every file in
@@ -34,6 +34,8 @@ REPO = 'CLDiego/uom_fse_dl_workshop'
 # Only the top-level assignment (no indentation); the indented fallback to "main" stays untouched.
 BRANCH_LINE = re.compile(r'^(REPO_BRANCH\s*=\s*)"[^"]*"', re.MULTILINE)
 BADGE = re.compile(rf'(colab\.research\.google\.com/github/{re.escape(REPO)}/blob/)([^/\s)]+)/')
+# Images and other files embedded from the repository (e.g. .../raw/main/figs/se01.png)
+RAW_LINK = re.compile(rf'(github\.com/{re.escape(REPO)}/raw/)([^/\s)"\']+)/')
 MANIFEST_SUFFIXES = {'.py', '.json'}
 
 
@@ -43,12 +45,14 @@ def _notebooks(root: Path):
 
 def _rewrite_text(text: str, branch: str) -> str:
     text = BRANCH_LINE.sub(lambda m: f'{m.group(1)}"{branch}"', text)
+    text = RAW_LINK.sub(lambda m: f'{m.group(1)}{branch}/', text)
     return BADGE.sub(lambda m: f'{m.group(1)}{branch}/', text)
 
 
 def _branches_in(text: str) -> set:
     found = {m.group(0).split('"')[1] for m in BRANCH_LINE.finditer(text)}
     found |= {m.group(2) for m in BADGE.finditer(text)}
+    found |= {m.group(2) for m in RAW_LINK.finditer(text) if m.group(2) != 'refs'}
     return found
 
 

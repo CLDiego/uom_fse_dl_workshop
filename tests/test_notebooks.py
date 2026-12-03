@@ -131,6 +131,8 @@ def test_set_branch_rewrites_setup_cell_and_badges(tmp_path):
     assert set_branch.notebook_branches(path) == {'main'}
     text = path.read_text()
     assert 'REPO_BRANCH = \\"main\\"  # branch' in text and '/blob/main/SE09_CA_Demo.ipynb' in text
+    assert set_branch._rewrite_text('![](https://github.com/CLDiego/uom_fse_dl_workshop/raw/dev-v2/figs/a.png)',
+                                    'main') == '![](https://github.com/CLDiego/uom_fse_dl_workshop/raw/main/figs/a.png)'
     assert not set_branch.rewrite_notebook(path, 'main')       # idempotent
     set_branch.rewrite_notebook(path, 'dev-v3')
     assert '    REPO_BRANCH = \\"main\\"' in path.read_text()       # fallback line never rewritten
