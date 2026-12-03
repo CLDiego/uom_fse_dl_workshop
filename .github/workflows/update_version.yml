@@ -25,6 +25,12 @@ jobs:
         with:
           python-version: '3.12'
       
+      - name: Point notebooks at the main branch
+        # Development branches set REPO_BRANCH and the Colab badges to their own name.
+        # After a merge into main, rewrite them to main so main never depends on a dev branch.
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python tools/set_branch.py main
+
       - name: Update version information
         run: |
           # Get current version from Git
@@ -56,7 +62,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add utils/__version__.py
+          git add utils/__version__.py colab_files.txt colab_utils.txt *.ipynb solutions/*.ipynb
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update version to $(cat utils/__version__.py | grep '__version__ =' | cut -d'"' -f2)+$(cat utils/__version__.py | grep '__commit__ =' | cut -d'"' -f2)")
           
           # Use built-in GITHUB_TOKEN with permissions set above

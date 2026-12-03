@@ -104,3 +104,30 @@ print(f"Version: {__version__}")
 print(f"Commit: {__commit__}")
 print(f"Full version: {__version_full__}")
 ```
+## Notebooks, Development Branches and Merging
+
+The code-along notebooks (`SE##_CA_*.ipynb`) are generated from the solution notebooks in `solutions/`:
+
+```
+python tools/build_notebooks.py           # rebuild the code-along notebooks
+python tools/build_notebooks.py --check   # verify they are up to date
+```
+
+Every notebook's first code cell sets `REPO_BRANCH`, the branch its helper files are downloaded from on Colab, and its "Open in Colab" badge links to the same branch. On a development branch such as `dev-v2` they point at that branch so the new material can be tested on Colab before release.
+
+### Merging a development branch into `main`
+
+1. Point everything at `main` and commit:
+   ```
+   python tools/set_branch.py main
+   ```
+2. Check that nothing still references the development branch:
+   ```
+   python tools/set_branch.py main --check
+   python tools/build_notebooks.py --check
+   ```
+3. Merge as usual.
+
+If step 1 is forgotten, the **Update Version** workflow runs `tools/set_branch.py main` on every push to `main` and commits the result. As a last safety net, the setup cell falls back to `main` when the configured branch no longer exists.
+
+`tools/set_branch.py` also regenerates `colab_files.txt` (helper files fetched by the setup cell) and `colab_utils.txt` (the same files as absolute `main` URLs, used by older copies of the notebooks), so new modules in `utils/` are never left out.

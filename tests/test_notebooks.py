@@ -110,3 +110,44 @@ def test_load_hls_cmds_on_synthetic_data(tmp_path):
     assert len(data['X_val']) == 3                           # one whole recording, never split
     assert data['X_test'].shape[0] == 9 and data['y_test'].sum() == 3
     assert data['X_train'].shape[1] == data['n_mfcc'] * data['n_frames']
+
+
+spec_sb = importlib.util.spec_from_file_location('set_branch', ROOT / 'tools' / 'set_branch.py')
+set_branch = importlib.util.module_from_spec(spec_sb)
+spec_sb.loader.exec_module(set_branch)
+
+
+def test_set_branch_rewrites_setup_cell_and_badges(tmp_path):
+    nb = _nb([
+        {'cell_type': 'markdown', 'metadata': {},
+         'source': '[![Open In Colab](x)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/'
+                   'blob/dev-v2/SE09_CA_Demo.ipynb)'},
+        _code('REPO_BRANCH = "dev-v2"  # branch\ntry:\n    pass\nexcept Exception:\n    REPO_BRANCH = "main"\n'),
+    ])
+    path = tmp_path / 'SE09_SL_Demo.ipynb'
+    path.write_text(json.dumps(nb))
+    assert set_branch.notebook_branches(path) == {'dev-v2'}
+    assert set_branch.rewrite_notebook(path, 'main')
+    assert set_branch.notebook_branches(path) == {'main'}
+    text = path.read_text()
+    assert 'REPO_BRANCH = \\"main\\"  # branch' in text and '/blob/main/SE09_CA_Demo.ipynb' in text
+    assert not set_branch.rewrite_notebook(path, 'main')       # idempotent
+    set_branch.rewrite_notebook(path, 'dev-v3')
+    assert '    REPO_BRANCH = \\"main\\"' in path.read_text()       # fallback line never rewritten
+
+
+def test_repository_notebooks_and_manifests_are_consistent():
+    branches = set()
+    for path in set_branch._notebooks(ROOT):
+        branches |= set_branch.notebook_branches(path)
+    assert len(branches) == 1, f'notebooks point at several branches: {branches}'
+    assert set_branch.main([branches.pop(), '--check']) == 0
+
+
+def test_manifest_lists_every_helper_file():
+    listed = set((ROOT / 'colab_files.txt').read_text().split())
+    for path in (ROOT / 'utils').rglob('*.py'):
+        if '__pycache__' not in path.parts:
+            assert path.relative_to(ROOT).as_posix() in listed
+    urls = (ROOT / 'colab_utils.txt').read_text().split()
+    assert len(urls) == len(listed) and all(u.endswith(tuple(listed)) for u in urls)
