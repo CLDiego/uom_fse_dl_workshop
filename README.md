@@ -178,13 +178,15 @@ uom_fse_dl_workshop/
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
 ├── docs/                         # handouts (AI coding cheat sheet)
 ├── figs/                         # figures and banners
-├── slides/                       # session slides
+├── slides/                       # session slides (SE01–SE07, .pptx with speaker notes)
 ├── training_data/                # small bundled datasets
 ├── tools/                        # notebook build, branch and checkpoint scripts
 ├── tests/                        # tests for the helper package and notebooks
 └── utils/                        # helper package used by the notebooks
     ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
+
+Slides are in `slides/` as PowerPoint files with speaker notes; export PDFs from PowerPoint so the deck fonts are used.
 
 ---
 
