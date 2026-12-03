@@ -128,6 +128,7 @@ def plot_loss_curves(histories: Mapping[str, Union[Sequence[float], Dict[str, Se
         values = hist[key] if isinstance(hist, Mapping) else hist
         fig.add_trace(go.Scatter(x=list(range(1, len(values) + 1)), y=list(values), mode='lines',
                                  name=name, line=dict(width=2.5, color=PALETTE[i % len(PALETTE)])))
+    label = (key or 'loss').replace('_', ' ')
     fig.update_xaxes(title_text='Epoch')
-    fig.update_yaxes(title_text=key.replace('_', ' '), type='log' if log_y else 'linear')
-    return _style(fig, title or f'Comparison of {key.replace("_", " ")}', width, height)
+    fig.update_yaxes(title_text=label, type='log' if log_y else 'linear')
+    return _style(fig, title or f'Comparison of {label}', width, height)

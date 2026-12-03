@@ -9,3 +9,5 @@ uv.lock
 checkpoints/
 runs/
 .venv/
+*.pt
+*.pth
