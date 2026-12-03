@@ -149,3 +149,27 @@ def test_mvtec_files_layout(tmp_path):
     assert utils.data.get_mvtec('metal_nut', tmp_path) == root            # existing folder: no download
     with pytest.raises(ValueError):
         utils.data.get_mvtec('spaceship', tmp_path)
+
+
+def _exercise_cell(path, number):
+    import json
+    from pathlib import Path
+    nb = json.loads((Path(utils.find_project_root()) / path).read_text())
+    return next(''.join(c['source']) for c in nb['cells']
+                if c['cell_type'] == 'code' and ''.join(c['source']).startswith(f'# Exercise {number}:'))
+
+
+SE07_PRELUDE = '''
+import torch, torch.nn as nn, torch.nn.functional as F
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+'''
+
+
+def test_se07_code_along_has_all_six_bugs_and_solution_fixes_them(airfoil, capsys):
+    buggy = _namespace(SE07_PRELUDE + _exercise_cell('SE07_CA_AI_Assisted_Coding.ipynb', 2))
+    assert not check_training_code(buggy, airfoil)
+    assert '0/6 bugs fixed' in capsys.readouterr().out
+    fixed = _namespace(SE07_PRELUDE + _exercise_cell('solutions/SE07_SL_AI_Assisted_Coding.ipynb', 2))
+    assert check_training_code(fixed, airfoil)
+    assert '6/6 bugs fixed' in capsys.readouterr().out
