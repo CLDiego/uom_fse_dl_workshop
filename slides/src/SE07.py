@@ -353,7 +353,7 @@ bottom = s.code(4, 8.5, 2.95, 12.4)
 s.text(8.5, bottom + .5, 12.4, 2.4, '**fit** sees only the few labelled rows.\n**score** uses images that the classifier has never seen.\nThen change **SHOTS** to 1.', size=22, gap=14)
 
 s = d.blue('SIXTY LABELS ARE ENOUGH', P, '''
-[50:00] In our run: about 99 per cent with ten labels per class. Even with one single image per class, about 82. The exact number depends on which images are drawn.
+[50:00] In our run: about 99 per cent with ten labels per class. Even with one single image per class, about 82. The exact number depends on which images are drawn. If someone asks about the overlapping steel images from Session 5: we checked. Keeping neighbouring files on one side of the split gives 98.2 per cent with ten labels, so the overlap hardly matters here.
 
 The second line is the same experiment with a ResNet-18 trained on ImageNet. It is lower everywhere, but it is not bad either. You can run that comparison in take-home part E.
 
