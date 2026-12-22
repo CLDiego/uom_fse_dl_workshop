@@ -2,10 +2,10 @@
 Image dataset helpers for the Day 2 sessions.
 
 * ``prepare_neu_cls`` turns the NEU-CLS download into an ``ImageFolder`` layout
-  with a stratified train/validation/test split (SE04).
+  with a stratified train/validation/test split (SE05).
 * ``SegmentationFolder`` pairs images with masks and applies torchvision v2
   transforms *jointly*, so a random flip or crop is identical for the image and
-  its mask (SE05).
+  its mask (SE06).
 """
 
 from __future__ import annotations
@@ -172,7 +172,7 @@ class SegmentationFolder(torch.utils.data.Dataset):
                 cls(image_dir, mask_dir, val_transform, stems=sorted(stems[:n_val]), **kwargs))
 
 
-#: Settings for the SE05 segmentation datasets (image sizes are (height, width), divisible by 32).
+#: Settings for the SE06 segmentation datasets (image sizes are (height, width), divisible by 32).
 SEGMENTATION_DATASETS = {
     'cracks': {'name': 'DeepCrack (concrete, asphalt and stone cracks)', 'mask_suffix': '',
                'train_size': (256, 256), 'eval_size': (256, 352)},
@@ -190,7 +190,7 @@ def _image_folder(root: Path, pattern: str) -> Path:
 
 
 def get_segmentation_dataset(name: str = 'cracks', dest_path=None) -> dict:
-    """Download a SE05 segmentation dataset and return its folders and settings.
+    """Download a SE06 segmentation dataset and return its folders and settings.
 
     Args:
         name: ``'cracks'`` (DeepCrack, 68 MB) or ``'isic'`` (ISIC 2016, about 1 GB).

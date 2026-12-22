@@ -16,9 +16,9 @@ __all__ = ['DepthwiseSeparableConv', 'MobileNetV1', 'SimpleCNN', 'DoubleConv', '
            'ResNetUNet', 'resnet18_classifier']
 
 
-# ---------------------------------------------------------------------------- SE04
+# ---------------------------------------------------------------------------- SE05
 class SimpleCNN(nn.Module):
-    """Two convolution + pooling stages and a small MLP head (SE04 baseline)."""
+    """Two convolution + pooling stages and a small MLP head (SE05 baseline)."""
 
     def __init__(self, n_classes: int = 6, in_channels: int = 1, image_size: int = 128):
         super().__init__()
@@ -79,7 +79,7 @@ def resnet18_classifier(n_classes: int = 6, pretrained: bool = True) -> nn.Modul
     return model
 
 
-# ---------------------------------------------------------------------------- SE05
+# ---------------------------------------------------------------------------- SE06
 class DoubleConv(nn.Module):
     """(3×3 conv → BatchNorm → ReLU) × 2, the basic U-Net block."""
 

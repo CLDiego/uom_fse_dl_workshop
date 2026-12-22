@@ -222,7 +222,7 @@ class ExerciseChecker:
         elif key.endswith("_weight_init") or key.endswith("_bias_init"):
             return self._check_weight_initialization(student_value, expected, key, exercise_data)
 
-        # Handle CNN-specific checks (added for SE04)
+        # Handle CNN-specific checks (added for SE05)
         elif key.endswith("_transform") and "transform_type" in expected:
             return self._check_transforms(student_value, expected, key, exercise_data)
 

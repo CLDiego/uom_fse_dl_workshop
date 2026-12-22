@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Train the catch-up checkpoints for SE04 and SE05 and (optionally) publish them.
+Train the catch-up checkpoints for SE05 and SE06 and (optionally) publish them.
 
 Participants who fall behind can load these with ``utils.catch_up(key, model=...)``.
 The recipes match the solution notebooks, with more epochs. Run on a GPU
 (Colab, CSF3, a workstation):
 
     python tools/train_checkpoints.py                      # train everything except ISIC
-    python tools/train_checkpoints.py --only SE04_mobilenet SE05_unet_cracks
+    python tools/train_checkpoints.py --only SE05_mobilenet SE06_unet_cracks
     python tools/train_checkpoints.py --include-isic       # also ISIC 2016 (about 1 GB download)
     python tools/train_checkpoints.py --upload             # train, then upload to the v2-checkpoints release
     python tools/train_checkpoints.py --fast               # 1-epoch smoke test on a small subset
@@ -76,7 +76,7 @@ def train_neu(key, args, device):
     from torchvision.datasets import ImageFolder
     raw = utils.data.download_dataset('neu-cls', dest_path=args.data, extract=True, remove_compressed=False)
     folders = prepare_neu_cls(raw, args.data / 'NEU-CLS-split')
-    pretrained = key == 'SE04_resnet18'
+    pretrained = key == 'SE05_resnet18'
     train_ds = _subset(ImageFolder(folders['train'], neu_transforms(True, pretrained=pretrained)), args.fast)
     val_ds = _subset(ImageFolder(folders['val'], neu_transforms(False, pretrained=pretrained)), args.fast)
     test_ds = _subset(ImageFolder(folders['test'], neu_transforms(False, pretrained=pretrained)), args.fast)
@@ -139,7 +139,7 @@ def train_segmentation(key, args, device):
 def upload(files):
     if subprocess.run(['gh', 'release', 'view', RELEASE], capture_output=True).returncode != 0:
         subprocess.run(['gh', 'release', 'create', RELEASE, '--prerelease', '--title', 'Workshop v2 catch-up checkpoints',
-                        '--notes', 'Pre-trained weights loaded by utils.catch_up() in the SE04/SE05 notebooks.'],
+                        '--notes', 'Pre-trained weights loaded by utils.catch_up() in the SE05/SE06 notebooks.'],
                        check=True)
     subprocess.run(['gh', 'release', 'upload', RELEASE, *map(str, files), '--clobber'], check=True)
 
@@ -164,7 +164,7 @@ def main(argv=None) -> int:
     for key in keys:
         utils.set_seed(42)
         print(f'\n=== {key}: {registry[key]["description"]}')
-        model, scores = (train_neu if key.startswith('SE04') else train_segmentation)(key, args, device)
+        model, scores = (train_neu if key.startswith('SE05') else train_segmentation)(key, args, device)
         path = args.out / registry[key]['filename']
         torch.save({k: v.cpu() for k, v in model.state_dict().items()}, path)
         written.append(path)

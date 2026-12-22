@@ -148,7 +148,7 @@ def catch_up(key: str, model: Optional[torch.nn.Module] = None,
     """Download and load a catch-up checkpoint.
 
     Args:
-        key: Checkpoint name, e.g. ``'SE04_mobilenet'`` (see ``list_checkpoints()``).
+        key: Checkpoint name, e.g. ``'SE05_mobilenet'`` (see ``list_checkpoints()``).
         model: If given and the checkpoint holds a ``state_dict``, the weights
             are loaded into this model, which is returned.
         cache_dir: Where to store downloads. Defaults to ``./checkpoints``.

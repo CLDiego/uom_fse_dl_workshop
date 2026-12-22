@@ -1,4 +1,4 @@
-"""Tests for the SE07 verification helpers and the SE06 dataset helpers."""
+"""Tests for the SE04 verification helpers and the SE07 dataset helpers."""
 
 import textwrap
 
@@ -159,18 +159,18 @@ def _exercise_cell(path, number):
                 if c['cell_type'] == 'code' and ''.join(c['source']).startswith(f'# Exercise {number}:'))
 
 
-SE07_PRELUDE = '''
+SE04_PRELUDE = '''
 import torch, torch.nn as nn, torch.nn.functional as F
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 '''
 
 
-def test_se07_code_along_has_all_six_bugs_and_solution_fixes_them(airfoil, capsys):
-    buggy = _namespace(SE07_PRELUDE + _exercise_cell('SE07_CA_AI_Assisted_Coding.ipynb', 2))
+def test_se04_code_along_has_all_six_bugs_and_solution_fixes_them(airfoil, capsys):
+    buggy = _namespace(SE04_PRELUDE + _exercise_cell('SE04_CA_AI_Assisted_Coding.ipynb', 2))
     assert not check_training_code(buggy, airfoil)
     assert '0/6 bugs fixed' in capsys.readouterr().out
-    fixed = _namespace(SE07_PRELUDE + _exercise_cell('solutions/SE07_SL_AI_Assisted_Coding.ipynb', 2))
+    fixed = _namespace(SE04_PRELUDE + _exercise_cell('solutions/SE04_SL_AI_Assisted_Coding.ipynb', 2))
     assert check_training_code(fixed, airfoil)
     assert '6/6 bugs fixed' in capsys.readouterr().out
 

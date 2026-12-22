@@ -1,5 +1,5 @@
 """
-Losses and metrics for binary segmentation (SE05).
+Losses and metrics for binary segmentation (SE06).
 
 All functions take **logits** (raw network outputs) and 0/1 masks of the same shape.
 """

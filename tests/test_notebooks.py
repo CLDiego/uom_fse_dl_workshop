@@ -195,7 +195,7 @@ def test_notebooks_respect_blank_budget():
 
 
 def test_notebooks_preserve_math_depth_and_modern_apis():
-    for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-6]_SL_*.ipynb')):
+    for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-35-7]_SL_*.ipynb')):
         nb = json.loads(sl_path.read_text(encoding='utf-8'))
         md = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'markdown')
         code = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
@@ -242,17 +242,17 @@ def test_no_broken_markdown_tables():
                 check_md(''.join(c['source']), f'{path.name} cell {idx}')
 
 
-def test_se05_and_se06_accessibility_and_setup_guards():
-    se05 = json.loads((ROOT / 'solutions' / 'SE05_SL_Transfer_Learning.ipynb').read_text(encoding='utf-8'))
-    setup_src = ''.join(se05['cells'][1]['source'])
-    all_code = '\n'.join(''.join(c['source']) for c in se05['cells'] if c['cell_type'] == 'code')
-    assert 'timm' in setup_src, 'SE05 Colab setup cell must install timm for Section 9'
-    assert '[0, 1, 0]' not in all_code and '[1, 0, 0]' not in all_code, 'SE05 overlay must be colour-blind safe'
-    assert 'resolve_model_data_config' in all_code, 'SE05 ViT bridge must apply timm data config normalisation'
+def test_se06_and_se07_accessibility_and_setup_guards():
+    se06 = json.loads((ROOT / 'solutions' / 'SE06_SL_Transfer_Learning.ipynb').read_text(encoding='utf-8'))
+    setup_src = ''.join(se06['cells'][1]['source'])
+    all_code = '\n'.join(''.join(c['source']) for c in se06['cells'] if c['cell_type'] == 'code')
+    assert 'timm' in setup_src, 'SE06 Colab setup cell must install timm for Section 9'
+    assert '[0, 1, 0]' not in all_code and '[1, 0, 0]' not in all_code, 'SE06 overlay must be colour-blind safe'
+    assert 'resolve_model_data_config' in all_code, 'SE06 ViT bridge must apply timm data config normalisation'
 
-    se06_code = '\n'.join(
+    se07_code = '\n'.join(
         ''.join(c['source'])
-        for c in json.loads((ROOT / 'solutions' / 'SE06_SL_Attention_and_Foundation_Models.ipynb').read_text(encoding='utf-8'))['cells']
+        for c in json.loads((ROOT / 'solutions' / 'SE07_SL_Attention_and_Foundation_Models.ipynb').read_text(encoding='utf-8'))['cells']
         if c['cell_type'] == 'code'
     )
-    assert 'cmap="jet"' not in se06_code and "cmap='jet'" not in se06_code, 'SE06 must not use non-perceptual jet colormap'
+    assert 'cmap="jet"' not in se07_code and "cmap='jet'" not in se07_code, 'SE07 must not use non-perceptual jet colormap'

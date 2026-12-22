@@ -6,8 +6,8 @@ This module provides functions and utilities for:
 2. Extracting and processing datasets
 3. Loading the small Day 1 datasets (airfoil noise, heart sounds)
 4. HLS-CMDS heart-sound feature extraction for SE03
-5. Image classification/segmentation folders for SE04 and SE05
-6. MVTec AD and EuroSAT subsets for SE06
+5. Image classification/segmentation folders for SE05 and SE06
+6. MVTec AD and EuroSAT subsets for SE07
 
 Key components:
 - download: Functions for downloading and extracting datasets
