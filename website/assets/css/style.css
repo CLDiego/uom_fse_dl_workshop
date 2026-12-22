@@ -229,3 +229,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}[hidden]{displ
 @media(max-width:640px){#wtable th,#wtable td{padding-inline:2px!important;font-size:12.5px}}
 .toslide{margin-top:10px;font-size:14px}
 @media(max-width:420px){.word{display:none}.pager{gap:0}}
+.opgroups{display:grid;gap:12px}.opgroups p{font-size:14px;font-weight:650;margin-bottom:6px}.opgroups .btn{text-align:left;font-size:13px;padding:7px 12px}.opgroups .btn span{display:block;font:600 14px var(--sans)}
+.dims{margin-block:18px 14px}.dims .shape{margin-block:0 8px}.dims ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.dims li{border:1.5px solid var(--ink);padding:8px 10px;background:var(--c);display:grid;grid-template-columns:1fr auto;align-items:end}.dims li b{grid-column:1/-1;font:400 30px/1.1 var(--display)}.dims li span{font-weight:600;font-size:14px}.dims small{font:12px var(--mono)}
+.dims .batch{--c:var(--orange)}.dims .channel{--c:var(--pink)}.dims .height,.dims .width,.dims .values{--c:var(--violet-2)}.dims .none{border-style:dashed;color:var(--ink-2)}.dims .new{outline:4px solid var(--violet);outline-offset:-1px}
+#happened{margin-top:10px;font-weight:560;min-height:3em}
+@media(max-width:640px){.dims li{grid-template-columns:1fr;padding:6px}.dims li b{font-size:24px}.dims li span{font-size:12.5px}}
+#blocks .lab{paint-order:stroke;stroke:var(--paper);stroke-width:5px;stroke-linejoin:round}
