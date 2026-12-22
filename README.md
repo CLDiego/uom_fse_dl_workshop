@@ -10,7 +10,7 @@ A hands-on, two-day introduction to deep learning with PyTorch for postgraduate 
 Science and Engineering at The University of Manchester. Every session is built around **real research data** (aerodynamic
 noise, heart sounds, steel defects, cracks in concrete, satellite images, industrial inspection) and current PyTorch practice.
 
-**Dates:** Day 1 to be confirmed; Day 2 on Monday 22 February 2027, both 12:00 to 17:00. **Venue:** to be announced.
+**Dates:** Day 1 on Monday 15 February 2027 and Day 2 on Monday 22 February 2027, both 12:00 to 17:00. **Venue:** to be announced.
 
 ### What You'll Learn
 
@@ -113,7 +113,7 @@ Then open any `SE##_CA_*.ipynb` notebook and run the first setup cell.
 
 **Before Day 1 (optional, 15 min):** [`SE00_Python_refresher.ipynb`](SE00_Python_refresher.ipynb), a NumPy and Pandas refresher. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE00_Python_refresher.ipynb)
 
-### Day 1: Foundations & Responsible AI Coding
+### Day 1 (Monday 15 February): Foundations & Responsible AI Coding
 
 | Time | Session | Notebook |
 | --- | --- | --- |

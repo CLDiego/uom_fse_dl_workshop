@@ -204,7 +204,7 @@ s.code(2, 9.3, 2.85, 11.6, size=20, skip=('print(', 'model = '))
 s = d.blue('FOUR STEPS FOR EVERY BATCH', P, '''
 [28:00] Now the loop. For every batch: compute the loss, reset the gradients, compute new gradients, step. You know these from session 1. New today: we do it batch by batch, and one pass over all batches is one epoch.
 
-Exercise 3. Step 1 puts the model in training mode. Dropout and batch normalisation behave differently in training. This network has neither, but tomorrow's networks do. Step 2: the loss compares the output with the input, xb and xb. There are no labels.
+Exercise 3. Step 1 puts the model in training mode. Dropout and batch normalisation behave differently in training. This network has neither, but next week's networks do. Step 2: the loss compares the output with the input, xb and xb. There are no labels.
 
 The order of reset, backward and step matters. If you forget the reset, the gradients pile up without an error message.
 
@@ -483,7 +483,7 @@ s.source(RUN_NOTE)
 # ------------------------------------------------------------------ close
 P = 'CLOSE'
 s = d.grey('TAKE THIS HOME', P, '''
-[72:30] You have written a complete training loop, with everything that current research code uses. From tomorrow we call it with one function, utils.ml.train_model. Now you know what is inside.
+[72:30] You have written a complete training loop, with everything that current research code uses. From next week we call it with one function, utils.ml.train_model. Now you know what is inside.
 
 The take-home part shows how much a leaking split changes the result, and has a template for your own data.
 

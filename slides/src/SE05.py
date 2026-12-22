@@ -76,7 +76,7 @@ s = d.grey('SIX DEFECTS, 1,800 PICTURES', 'INTRODUCTION', '''
 
 Why is this hard? Look at the pictures. Two scratches can look very different from each other, and a pitted surface can look like a rolled-in one.
 
-The plan for the 75 minutes is at the bottom. As yesterday: TYPE means we write it together, RUN means predict first, then run. If you fall behind, each section has a catch-up cell.
+The plan for the 75 minutes is at the bottom. As last week: TYPE means we write it together, RUN means predict first, then run. If you fall behind, each section has a catch-up cell.
 ''')
 for i, name in enumerate(('crazing', 'inclusion', 'patches', 'pitted', 'rolled', 'lines')):
     x = 1.11 + i * 3.36

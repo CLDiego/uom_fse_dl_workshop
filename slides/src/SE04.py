@@ -457,7 +457,7 @@ s.source('GitHub Blog, "Copilot ask, edit, and agent modes", 2025. OWASP Top 10 
 s = d.blue('TAKE THIS HOME', P, '''
 [44:15] To summarise. Two questions before you paste: is the tool approved, and may this data go in? Ask for something that can be checked. Let the check decide. And do not trust a test until you have seen it fail.
 
-Tomorrow you build convolutional networks, segmentation models and foundation models. Use your assistant, and verify.
+Next Monday, 22 February, you build convolutional networks, segmentation models and foundation models. Use your assistant, and verify.
 
 Any questions? [finish by minute 45. The closing Q&A starts at 16:45]
 ''')
@@ -466,6 +466,6 @@ s.text(1.11, 3.75, 10.8, 5, '- **Checked** which tools and which data are allowe
 s.text(13.2, 3.0, 7.7, .5, 'IN THE TAKE-HOME PART', size=20, bold=True)
 s.text(13.2, 3.75, 7.7, 5, '- Invented and outdated functions\n- More tests and edge cases\n- Disclosure template\n- Rules for coding agents\n- A request template for your research', size=22, gap=16)
 s.line(1.11, 8.6, 20.91, 8.6, weight=1)
-s.text(1.11, 8.95, 19.8, .8, '**Next, Day 2:** convolutional networks learn to recognise defects in steel. Bring your assistant, and verify.', size=22)
+s.text(1.11, 8.95, 19.8, .8, '**Day 2, Monday 22 February:** convolutional networks learn to recognise defects in steel. Bring your assistant, and verify.', size=22)
 
 d.save()
