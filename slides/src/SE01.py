@@ -13,7 +13,7 @@ import utils  # noqa: E402
 from deck import CENTER, DARK, MID, ORANGE, OVAL, ROUNDED, WHITE, Deck  # noqa: E402
 
 ASSETS = Path(__file__).parent / 'assets'
-STEEL = ASSETS / 'steel_scratch.png'
+STEEL = ASSETS / 'steel_strip.png'
 d = Deck('SE01')
 
 # ------------------------------------------------------------------ data for the native charts and drawings
