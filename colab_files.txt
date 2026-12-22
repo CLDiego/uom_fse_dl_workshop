@@ -6,6 +6,7 @@ utils/core.py
 utils/helpers.py
 utils/models.py
 utils/quizzes.json
+utils/rejoin.py
 utils/solutions.json
 utils/data/__init__.py
 utils/data/datasets.json

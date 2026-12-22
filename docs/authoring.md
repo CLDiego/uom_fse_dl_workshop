@@ -27,6 +27,7 @@ Set `"code_along": true` in the notebook metadata, under `workshop`. The tests t
 - Each session has 20 to 30 typed lines. For a shorter session, set `"typed_range": [low, high]` in the notebook metadata.
 - Keep plotting code out of the cells: put it in `utils/plotting/se##_plots.py` and call it in one line.
 - Ask for a prediction before a result: `**Predict**: ...`
+- If sections build on each other, start each with a catch-up cell: `# rejoin("SE##", section=4)`, commented out. `rejoin` (from `utils.rejoin`) silently runs all solution cells before that section. Session 3 is the example.
 
 ## Notebook diagrams
 
