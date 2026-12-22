@@ -26,6 +26,11 @@ from .plots import *
 from .interactive import *
 from .se01_plots import *
 from .se02_plots import *
+from .se03_plots import *
+from .se04_plots import *
+from .se05_plots import *
+from .se06_plots import *
+from .se07_plots import *
 from .regression_plots import *
 
 from .fonts import __all__ as fonts_all
@@ -34,6 +39,11 @@ from .plots import __all__ as plots_all
 from .interactive import __all__ as interactive_all
 from .se01_plots import __all__ as se01_plots_all
 from .se02_plots import __all__ as se02_plots_all
+from .se03_plots import __all__ as se03_plots_all
+from .se04_plots import __all__ as se04_plots_all
+from .se05_plots import __all__ as se05_plots_all
+from .se06_plots import __all__ as se06_plots_all
+from .se07_plots import __all__ as se07_plots_all
 from .regression_plots import __all__ as regression_plots_all
 
 __all__.extend(fonts_all)
@@ -42,6 +52,11 @@ __all__.extend(plots_all)
 __all__.extend(interactive_all)
 __all__.extend(se01_plots_all)
 __all__.extend(se02_plots_all)
+__all__.extend(se03_plots_all)
+__all__.extend(se04_plots_all)
+__all__.extend(se05_plots_all)
+__all__.extend(se06_plots_all)
+__all__.extend(se07_plots_all)
 __all__.extend(regression_plots_all)
 
 from .plots import plot_loss, plot_distribution, visualize_network_nx
@@ -59,4 +74,4 @@ __all__ = [
     "plot_feature_map", "plot_image", "plot_waveform", "plot_heartbeat", "plot_fit_history",
     "r2", "plot_parity", "plot_feature_slice", "plot_response_surface", "plot_loss_curves"
 ]
-
+__all__ += [name for names in (se03_plots_all, se04_plots_all, se05_plots_all, se06_plots_all, se07_plots_all) for name in names]

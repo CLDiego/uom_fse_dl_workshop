@@ -256,6 +256,29 @@ def test_slide_decks_hygiene():
             assert 'torch.eig(' not in full_text, f'{deck.name} slide {idx} still references removed torch.eig()'
 
 
+def test_notebook_diagrams_are_markdown_images_with_alt_text():
+    import re
+    for path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        for cell in json.loads(path.read_text(encoding='utf-8'))['cells']:
+            for line in ''.join(cell['source']).split('\n'):
+                if re.search(r'/figs/SE\d\d/', line):
+                    assert re.fullmatch(r'!\[[^\]]{15,}\]\(https://github\.com/[^)]+\.png\)', line.strip()), (
+                        f'{path.name}: put the diagram on its own line as ![alt text](address): {line[:90]}')
+
+
+def test_figure_toolkit(tmp_path):
+    pytest.importorskip('matplotlib')
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from figures import Figure
+    f = Figure('SE09', 'demo', 3)
+    f.flow(.5, .5, 11, ['A', 'B'], active=(1,))
+    assert f.text(.5, 2, 2, 'long words that must **wrap to fit** the width', 14) > 2.5
+    with pytest.raises(ValueError):
+        f.text(0, 0, 5, 'too small', 8)
+    assert f.save(tmp_path / 'demo.png').stat().st_size > 1000
+
+
 def test_slide_code_matches_the_notebooks():
     """Code panels built with tools/deck.py must show the code of the solution notebook."""
     pptx = pytest.importorskip('pptx')

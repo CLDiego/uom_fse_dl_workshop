@@ -25,7 +25,9 @@ indentation, and a code cell starting with ``# @sl-only`` is dropped.
 Notebooks with ``{"workshop": {"code_along": true}}`` follow the code-along
 standard, which ``check_code_along`` enforces: every code cell is *Type* (3 to 8
 typed lines), *Run* (at most 15 lines) or *Take-home* (below the take-home
-heading, never run live). ``tools/slide_code.py`` reads slide code from the same cells.
+heading, never run live). ``cell.metadata.workshop.setup`` and ``.fix`` (broken code to
+repair) exempt a cell; ``typed_range`` in the notebook metadata replaces the 20 to 30
+typed lines per session. ``tools/deck.py`` reads slide code from the same cells.
 
 Only solution notebooks whose metadata contains ``{"workshop": {"build_ca": true}}``
 are processed, so sessions can be migrated to this workflow one at a time.
@@ -123,6 +125,8 @@ def check_code_along(notebook: dict) -> list:
         if cell['cell_type'] != 'code' or meta.get('setup'):
             continue
         typed, n_lines = meta.get('typed', []), len(code_lines(src))
+        if meta.get('fix'):                      # broken code that participants repair
+            continue
         if typed:
             total += len(typed)
             if take_home:
@@ -133,8 +137,9 @@ def check_code_along(notebook: dict) -> list:
                 problems.append(f'cell {i}: Type cell without an "# Exercise N" header')
         elif not take_home and n_lines > MAX_RUN_LINES:
             problems.append(f'cell {i}: Run cell has {n_lines} lines (max {MAX_RUN_LINES})')
-    if not TYPED_PER_SESSION[0] <= total <= TYPED_PER_SESSION[1]:
-        problems.append(f'{total} typed lines in the session, expected {TYPED_PER_SESSION}')
+    low, high = _workshop_meta(notebook).get('typed_range', TYPED_PER_SESSION)
+    if not low <= total <= high:
+        problems.append(f'{total} typed lines in the session, expected {low} to {high}')
     if not take_home:
         problems.append(f'no "{TAKE_HOME}" heading')
     return problems

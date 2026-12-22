@@ -181,8 +181,8 @@ uom_fse_dl_workshop/
 ├── SE00_Python_refresher.ipynb   # optional pre-reading
 ├── SE##_CA_*.ipynb               # code-along notebooks (generated from the solutions)
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
-├── docs/                         # handouts (AI coding cheat sheet)
-├── figs/                         # figures and banners
+├── docs/                         # handouts and the authoring guide
+├── figs/                         # figures and banners; src/SE##.py draws the diagrams in figs/SE##/
 ├── slides/                       # session slides (SE01–SE07, .pptx with speaker notes)
 │   ├── template.pptx             # layouts, colours and fonts
 │   └── src/SE##.py               # slide content; run a file to rebuild its deck
@@ -193,7 +193,7 @@ uom_fse_dl_workshop/
     ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
 
-Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
+To change notebooks, diagrams or slides, start with the [authoring guide](docs/authoring.md). Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
 (15 lines at most) and *Take-home* cells (after the session). Edit the solution notebook, then run
 `python tools/build_notebooks.py` and `python slides/src/SE##.py`. Code on the slides is read from the notebook, and the tests
 fail if the two disagree. Building slides needs `pip install python-pptx pygments`.
