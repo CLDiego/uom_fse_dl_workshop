@@ -11,7 +11,7 @@ import torch  # noqa: E402
 import utils  # noqa: E402
 from figures import BLUE, MID, ORANGE, WHITE, Figure  # noqa: E402
 
-STEEL = ROOT / 'slides' / 'src' / 'assets' / 'steel_scratch.png'
+STEEL = ROOT / 'slides' / 'src' / 'assets' / 'steel_strip.png'
 wave_np, sr = utils.data.load_heart_sample('normal')
 wave = torch.from_numpy(wave_np)
 wave = wave / wave.abs().max()
