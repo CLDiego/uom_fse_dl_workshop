@@ -6,6 +6,7 @@ https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/core.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/helpers.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/models.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/quizzes.json
+https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/rejoin.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/solutions.json
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/__init__.py
 https://raw.githubusercontent.com/CLDiego/uom_fse_dl_workshop/main/utils/data/datasets.json
