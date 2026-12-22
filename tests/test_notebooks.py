@@ -8,6 +8,8 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+import torch
+
 import utils
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -194,8 +196,43 @@ def test_notebooks_respect_blank_budget():
         assert blanks <= build_notebooks.MAX_BLANKS, f'{sl_path.name} has {blanks} blanks (max {build_notebooks.MAX_BLANKS})'
 
 
+def test_typed_lines_become_prompts(tmp_path, monkeypatch):
+    cell = _code('# Exercise 1: type\nfor i in range(3):\n    # 1) square\n    y = i ** 2\n    print(y)\nz = 1\nw = 2\n')
+    cell['metadata'] = {'workshop': {'typed': ['    y = i ** 2', 'z = 1', 'w = 2']}}
+    sl = tmp_path / 'solutions' / 'SE09_SL_Typed.ipynb'
+    sl.parent.mkdir()
+    sl.write_text(json.dumps(_nb([cell])))
+    monkeypatch.setattr(build_notebooks, 'ROOT', tmp_path)
+    _, ca, _ = build_notebooks.build(sl)
+    assert ''.join(ca['cells'][0]['source']) == (
+        '# Exercise 1: type\nfor i in range(3):\n    # 1) square\n    \n    print(y)\n\n')
+    assert 'y = i ** 2' in ''.join(ca['cells'][1]['source'])            # solution reveal keeps the code
+    cell['metadata']['workshop']['typed'] = ['not there']
+    sl.write_text(json.dumps(_nb([cell])))
+    with pytest.raises(ValueError):
+        build_notebooks.build(sl)
+
+
+def test_code_along_standard():
+    migrated = 0
+    for sl_path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        nb = json.loads(sl_path.read_text(encoding='utf-8'))
+        if nb['metadata'].get('workshop', {}).get('code_along'):
+            migrated += 1
+            assert build_notebooks.check_code_along(nb) == [], sl_path.name
+    assert migrated >= 1
+
+
+def test_code_along_standard_reports_problems():
+    typed = _code('# Exercise 1: type\na = 1\nb = 2\n')
+    typed['metadata'] = {'workshop': {'typed': ['a = 1', 'b = 2']}}
+    long_run = _code('\n'.join(f'x{i} = {i}' for i in range(20)))
+    problems = ' '.join(build_notebooks.check_code_along(_nb([typed, long_run])))
+    assert '2 typed lines' in problems and '20 lines' in problems and 'heading' in problems
+
+
 def test_notebooks_preserve_math_depth_and_modern_apis():
-    for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-6]_SL_*.ipynb')):
+    for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-35-7]_SL_*.ipynb')):
         nb = json.loads(sl_path.read_text(encoding='utf-8'))
         md = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'markdown')
         code = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
@@ -221,6 +258,49 @@ def test_slide_decks_hygiene():
             assert 'torch.eig(' not in full_text, f'{deck.name} slide {idx} still references removed torch.eig()'
 
 
+def test_notebook_diagrams_are_markdown_images_with_alt_text():
+    import re
+    for path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        for cell in json.loads(path.read_text(encoding='utf-8'))['cells']:
+            for line in ''.join(cell['source']).split('\n'):
+                if re.search(r'/figs/SE\d\d/', line):
+                    assert re.fullmatch(r'!\[[^\]]{15,}\]\(https://github\.com/[^)]+\.png\)', line.strip()), (
+                        f'{path.name}: put the diagram on its own line as ![alt text](address): {line[:90]}')
+
+
+def test_figure_toolkit(tmp_path):
+    pytest.importorskip('matplotlib')
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from figures import Figure
+    f = Figure('SE09', 'demo', 3)
+    f.flow(.5, .5, 11, ['A', 'B'], active=(1,))
+    assert f.text(.5, 2, 2, 'long words that must **wrap to fit** the width', 14) > 2.5
+    with pytest.raises(ValueError):
+        f.text(0, 0, 5, 'too small', 8)
+    assert f.save(tmp_path / 'demo.png').stat().st_size > 1000
+
+
+def test_slide_code_matches_the_notebooks():
+    """Code panels built with tools/deck.py must show the code of the solution notebook."""
+    pptx = pytest.importorskip('pptx')
+    panels = 0
+    for deck in sorted((ROOT / 'slides').glob('SE*.pptx')):
+        for idx, slide in enumerate(pptx.Presentation(deck).slides, 1):
+            for shape in slide.shapes:
+                parts = shape.name.split()
+                if len(parts) != 3 or parts[0] != 'code':
+                    continue
+                panels += 1
+                nb = json.loads(next((ROOT / 'solutions').glob(f'{parts[1]}_SL_*.ipynb')).read_text(encoding='utf-8'))
+                cell = next(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code'
+                            and ''.join(c['source']).startswith(f'# Exercise {parts[2]} '))
+                for line in shape.text_frame.text.split('\n'):
+                    assert line.strip() in cell, (f'{deck.name} slide {idx} shows code that is not in the notebook: {line!r}. '
+                                                  f'Run python slides/src/{deck.stem}.py')
+    assert panels >= 6
+
+
 def test_no_broken_markdown_tables():
     """Catch orphaned '| ... |' rows separated by a blank line from a table."""
     def check_md(text, label):
@@ -242,17 +322,26 @@ def test_no_broken_markdown_tables():
                 check_md(''.join(c['source']), f'{path.name} cell {idx}')
 
 
-def test_se05_and_se06_accessibility_and_setup_guards():
-    se05 = json.loads((ROOT / 'solutions' / 'SE05_SL_Transfer_Learning.ipynb').read_text(encoding='utf-8'))
-    setup_src = ''.join(se05['cells'][1]['source'])
-    all_code = '\n'.join(''.join(c['source']) for c in se05['cells'] if c['cell_type'] == 'code')
-    assert 'timm' in setup_src, 'SE05 Colab setup cell must install timm for Section 9'
-    assert '[0, 1, 0]' not in all_code and '[1, 0, 0]' not in all_code, 'SE05 overlay must be colour-blind safe'
-    assert 'resolve_model_data_config' in all_code, 'SE05 ViT bridge must apply timm data config normalisation'
+def test_se06_and_se07_accessibility_and_setup_guards():
+    se06 = json.loads((ROOT / 'solutions' / 'SE06_SL_Transfer_Learning.ipynb').read_text(encoding='utf-8'))
+    setup_src = ''.join(se06['cells'][1]['source'])
+    all_code = '\n'.join(''.join(c['source']) for c in se06['cells'] if c['cell_type'] == 'code')
+    assert 'timm' in setup_src, 'SE06 Colab setup cell must install timm for Section 9'
+    assert '[0, 1, 0]' not in all_code and '[1, 0, 0]' not in all_code, 'SE06 overlay must be colour-blind safe'
+    assert 'resolve_model_data_config' in all_code, 'SE06 ViT bridge must apply timm data config normalisation'
 
-    se06_code = '\n'.join(
+    se07_code = '\n'.join(
         ''.join(c['source'])
-        for c in json.loads((ROOT / 'solutions' / 'SE06_SL_Attention_and_Foundation_Models.ipynb').read_text(encoding='utf-8'))['cells']
+        for c in json.loads((ROOT / 'solutions' / 'SE07_SL_Attention_and_Foundation_Models.ipynb').read_text(encoding='utf-8'))['cells']
         if c['cell_type'] == 'code'
     )
-    assert 'cmap="jet"' not in se06_code and "cmap='jet'" not in se06_code, 'SE06 must not use non-perceptual jet colormap'
+    assert 'cmap="jet"' not in se07_code and "cmap='jet'" not in se07_code, 'SE07 must not use non-perceptual jet colormap'
+
+
+def test_feature_map_is_exact_and_repeatable():
+    """The Session 1 slide shows this map, so every participant must get the same one."""
+    x = torch.randn(30, 64, generator=torch.Generator().manual_seed(0))
+    trace, = utils.plotting.plot_feature_map(x, ['a'] * 30).data
+    variance = torch.linalg.eigvalsh(torch.cov(x.T)).flip(0)[:2]          # two largest, from the covariance
+    ours = torch.stack([torch.tensor(trace.x), torch.tensor(trace.y)]).var(dim=1)
+    assert torch.allclose(ours.float(), variance, rtol=1e-3)

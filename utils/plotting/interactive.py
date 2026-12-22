@@ -9,7 +9,7 @@ from typing import Callable, Optional, Dict, Any, Union, Tuple
 from .plots import make_fig_pretty, load_font
 
 __all__ = ["create_interactive_neuron_visualizer",
-           "se04_visualize_transformations",
+           "se05_visualize_transformations",
            "wake_cylinder",
            "wake_cylinder_interactive",
            "visualize_flow_comparison",
@@ -493,7 +493,7 @@ def create_interactive_neuron_visualizer(
 
     return main_ui, inter_out
 
-def se04_visualize_transformations(transformed_images):
+def se05_visualize_transformations(transformed_images):
     """Visualize the transformed images.
 
     Args:

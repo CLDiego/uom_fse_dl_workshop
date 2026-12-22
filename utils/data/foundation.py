@@ -1,5 +1,5 @@
 """
-Datasets for SE06 (attention, Vision Transformers and foundation models).
+Datasets for SE07 (attention, Vision Transformers and foundation models).
 
 * ``get_mvtec`` downloads one category of the MVTec Anomaly Detection dataset
   (Bergmann et al., CVPR 2019; CC BY-NC-SA 4.0) from a Hugging Face mirror.

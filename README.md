@@ -10,7 +10,7 @@ A hands-on, two-day introduction to deep learning with PyTorch for postgraduate 
 Science and Engineering at The University of Manchester. Every session is built around **real research data** (aerodynamic
 noise, heart sounds, steel defects, cracks in concrete, satellite images, industrial inspection) and current PyTorch practice.
 
-**Dates and venue:** to be announced.
+**Dates:** Day 1 to be confirmed; Day 2 on Monday 22 February 2027, both 12:00 to 17:00. **Venue:** to be announced.
 
 ### What You'll Learn
 
@@ -117,31 +117,28 @@ Then open any `SE##_CA_*.ipynb` notebook and run the first setup cell.
 
 | Time | Session | Notebook |
 | --- | --- | --- |
-| 08:30 | Registration, setup and troubleshooting | |
-| 09:00 – 10:10 | **SE01 PyTorch through real data**: tensors from images, signals and tables; broadcasting; autograd; GPUs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
-| 10:10 – 10:25 | Break | |
-| 10:25 – 11:35 | **SE02 Neural networks on airfoil noise**: neuron math, activation functions, non-linearity and MLPs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
-| 11:35 – 12:50 | **SE03 The modern training loop**: MFCCs, leakage-free splits, AdamW, schedules, AMP and autoencoders | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
-| 12:50 – 13:35 | Lunch | |
-| 13:35 – 14:15 | **SE07 AI-assisted coding for research**: UoM rules, prompting, spotting 6 DL bugs and verification tests | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE07_CA_AI_Assisted_Coding.ipynb) |
+| 12:00 – 12:15 | Welcome and setup |  |
+| 12:15 – 13:15 | **SE01 PyTorch through real data**: tensors from images, signals and tables; autograd; data pipelines; GPUs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
+| 13:15 – 14:15 | **SE02 Neural networks on airfoil noise**: neuron math, activation functions, non-linearity and MLPs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
+| 14:15 – 14:30 | Break |  |
+| 14:30 – 15:45 | **SE03 The modern training loop**: MFCCs, leakage-free splits, AdamW, schedules, AMP and autoencoders | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
+| 15:45 – 16:00 | Break |  |
+| 16:00 – 16:45 | **SE04 AI-assisted coding for research**: UoM rules, prompting, spotting 6 DL bugs and verification tests | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_AI_Assisted_Coding.ipynb) |
+| 16:45 – 17:00 | Q&A |  |
 
-### Day 2: Computer Vision, Transfer Learning & Modern Architectures
+### Day 2 (Monday 22 February): Computer Vision, Transfer Learning & Modern Architectures
 
 | Time | Session | Notebook |
 | --- | --- | --- |
-| 09:00 – 10:30 | **SE04 CNNs for engineering images**: convolution math, steel-defect classification, MobileNet, pretrained ResNet-18 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_Convolutional_Neural_Networks.ipynb) |
-| 10:30 – 10:45 | Break | |
-| 10:45 – 12:15 | **SE05 Transfer learning for segmentation**: crack (or skin-lesion) U-Net, two-phase fine-tuning & ViT/foundation bridge | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Transfer_Learning.ipynb) |
-| 12:15 – 13:15 | Lunch | |
-| 13:15 – 14:00 | Wrap-up: running on CSF3 ([quickstart](docs/csf3_quickstart.md)), applying to your own research ([checklist & glossary](docs/project_checklist_and_glossary.md)), Q&A | |
+| 12:00 – 12:10 | Setup and recap |  |
+| 12:10 – 13:25 | **SE05 CNNs for engineering images**: convolution math, steel-defect classification, MobileNet, pretrained ResNet-18 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Convolutional_Neural_Networks.ipynb) |
+| 13:25 – 13:40 | Break |  |
+| 13:40 – 14:55 | **SE06 Transfer learning for segmentation**: crack (or skin-lesion) U-Net and two-phase fine-tuning | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE06_CA_Transfer_Learning.ipynb) |
+| 14:55 – 15:10 | Break |  |
+| 15:10 – 16:25 | **SE07 Attention, ViTs and foundation models**: scaled dot-product attention, Vision Transformers, DINOv2 few-shot learning and training-free anomaly detection | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE07_CA_Attention_and_Foundation_Models.ipynb) |
+| 16:25 – 17:00 | Wrap-up: applying this to your own research ([checklist & glossary](docs/project_checklist_and_glossary.md)), running on CSF3 ([quickstart](docs/csf3_quickstart.md)), Q&A |  |
 
-### Optional Extension (Self-Paced / Afternoon Clinic)
-
-| Session | Notebook |
-| --- | --- |
-| **SE06 Attention, ViTs and foundation models**: scaled dot-product attention, Vision Transformers, DINOv2 few-shot learning and training-free anomaly detection | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE06_CA_Attention_and_Foundation_Models.ipynb) |
-
-> Session 07 runs at the end of Day 1 so participants can use — and systematically verify — AI coding assistants throughout Day 2.
+> SE04 runs at the end of Day 1 so participants can use, and systematically verify, AI coding assistants throughout Day 2.
 
 ---
 
@@ -164,12 +161,12 @@ By the end of the workshop you will be able to:
 | --- | --- | --- | --- |
 | SE01 | ATLAS Higgs Boson Machine Learning Challenge (CERN, 2014) | tabular data pipeline | see the CERN Open Data portal |
 | SE01, SE03 | HLS-CMDS heart and lung sounds (Torabi et al., 2025) | signal processing, anomaly detection | CC BY 4.0 |
-| SE02, SE07 | NASA Airfoil Self-Noise (Brooks et al., 1989) | non-linear regression | CC BY 4.0 |
-| SE01, SE04, SE06 | NEU-CLS steel surface defects (Northeastern University) | image classification, few-shot learning | research use |
-| SE05 | DeepCrack (Liu et al., 2019) | crack segmentation | non-commercial research and education |
-| SE05 (option) | ISIC 2016 skin lesions | lesion segmentation | ISIC terms of use |
-| SE04 (take-home), SE06 | EuroSAT (Helber et al., 2019) | satellite land-cover classification | MIT |
-| SE06 | MVTec AD (Bergmann et al., 2019) | industrial anomaly detection | CC BY-NC-SA 4.0 |
+| SE02, SE04 | NASA Airfoil Self-Noise (Brooks et al., 1989) | non-linear regression | CC BY 4.0 |
+| SE01, SE05, SE07 | NEU-CLS steel surface defects (Northeastern University) | image classification, few-shot learning | research use |
+| SE06 | DeepCrack (Liu et al., 2019) | crack segmentation | non-commercial research and education |
+| SE06 (option) | ISIC 2016 skin lesions | lesion segmentation | ISIC terms of use |
+| SE05 (take-home), SE07 | EuroSAT (Helber et al., 2019) | satellite land-cover classification | MIT |
+| SE07 | MVTec AD (Bergmann et al., 2019) | industrial anomaly detection | CC BY-NC-SA 4.0 |
 | SE02 (take-home alt) | UCI Concrete Compressive Strength (Yeh, 1998) & Combined Cycle Power Plant (Tüfekci, 2014) | non-linear engineering regression | CC BY 4.0 |
 
 Datasets are downloaded automatically by the notebooks. Small copies of the airfoil data, NEU-CLS, Higgs subset, and two
@@ -184,15 +181,22 @@ uom_fse_dl_workshop/
 ├── SE00_Python_refresher.ipynb   # optional pre-reading
 ├── SE##_CA_*.ipynb               # code-along notebooks (generated from the solutions)
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
-├── docs/                         # handouts (AI coding cheat sheet)
-├── figs/                         # figures and banners
+├── docs/                         # handouts and the authoring guide
+├── figs/                         # figures and banners; src/SE##.py draws the diagrams in figs/SE##/
 ├── slides/                       # session slides (SE01–SE07, .pptx with speaker notes)
+│   ├── template.pptx             # layouts, colours and fonts
+│   └── src/SE##.py               # slide content; run a file to rebuild its deck
 ├── training_data/                # small bundled datasets
-├── tools/                        # notebook build, branch and checkpoint scripts
+├── tools/                        # notebook, slide, branch and checkpoint scripts
 ├── tests/                        # tests for the helper package and notebooks
 └── utils/                        # helper package used by the notebooks
     ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
+
+To change notebooks, diagrams or slides, start with the [authoring guide](docs/authoring.md). Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
+(15 lines at most) and *Take-home* cells (after the session). Edit the solution notebook, then run
+`python tools/build_notebooks.py` and `python slides/src/SE##.py`. Code on the slides is read from the notebook, and the tests
+fail if the two disagree. Building slides needs `pip install python-pptx pygments`.
 
 Slides are in `slides/` as PowerPoint files with speaker notes; export PDFs from PowerPoint so the deck fonts are used.
 

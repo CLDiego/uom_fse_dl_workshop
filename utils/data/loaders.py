@@ -11,14 +11,14 @@ from __future__ import annotations
 import io
 import urllib.request
 from pathlib import Path
-from typing import Tuple
+from typing import Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
 
 from ..core import find_project_root
 
-__all__ = ['load_airfoil', 'load_heart_sample', 'AIRFOIL_COLUMNS', 'HEART_SAMPLES']
+__all__ = ['load_airfoil', 'load_heart_sample', 'load_neu_files', 'load_higgs', 'AIRFOIL_COLUMNS', 'HEART_SAMPLES']
 
 #: Column names for the NASA Airfoil Self-Noise data (inputs first, target last).
 AIRFOIL_COLUMNS = [
@@ -81,3 +81,31 @@ def load_heart_sample(name: str = 'normal') -> Tuple[np.ndarray, int]:
     if np.issubdtype(audio.dtype, np.integer):
         audio = audio.astype(np.float32) / np.iinfo(audio.dtype).max
     return audio.astype(np.float32), int(sample_rate)
+
+
+def load_neu_files(dest_path=None) -> Dict[str, List[Path]]:
+    """Image files of the NEU-CLS steel surface defects, grouped by defect type.
+
+    Downloads and extracts the dataset on first use (into ``./datasets``).
+    """
+    from .download import download_dataset
+    dest = Path(dest_path) if dest_path is not None else Path.cwd() / 'datasets'
+    images = sorted(dest.glob('**/NEU-CLS/**/images/*.jpg'))
+    if len(images) < 1800:                                            # first use, or an interrupted download
+        root = download_dataset('neu-cls', dest_path=dest, extract=True, remove_compressed=False)
+        images = sorted(Path(root).glob('*/*/images/*.jpg'))
+    files: Dict[str, List[Path]] = {}
+    for f in images:
+        files.setdefault(f.stem.rsplit('_', 1)[0], []).append(f)      # "pitted_surface_12" -> "pitted_surface"
+    return dict(sorted(files.items()))
+
+
+def load_higgs(n_events: int = 10_000) -> pd.DataFrame:
+    """First events of the ATLAS Higgs Boson ML Challenge (30 features and ``Label``).
+
+    ``Label`` is 1 for signal and 0 for background. Missing measurements are left
+    as the original sentinel value, -999.0.
+    """
+    df = pd.read_csv(io.BytesIO(_read_bytes('training_data/HIGGS.zip')), nrows=n_events, compression='zip')
+    df['Label'] = (df['Label'] == 's').astype(int)
+    return df.drop(columns=['EventId', 'Weight'])                     # ID and analysis weight, not features

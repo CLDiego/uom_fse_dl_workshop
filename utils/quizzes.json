@@ -1,5 +1,5 @@
 {
-    "SE04": {
+    "SE05": {
         "quiz_1": {
             "title": "CNN Components Quiz",
             "question": "Which of the following statements about convolutional layers is TRUE?",
@@ -61,7 +61,7 @@
             "explanation": "Larger kernel sizes are beneficial when you need to capture larger spatial patterns in high-resolution images. They increase the receptive field size more rapidly, allowing the network to 'see' more of the input image at once. However, they also increase computational cost (not reduce it), require more training data (not less), and are more computationally intensive on any hardware platform including CPUs."
         }
     },
-    "SE05": {
+    "SE06": {
       "quiz_1": {
         "title": "Transfer Learning Applications Quiz",
         "question": "In which engineering scenario would transfer learning provide the MOST significant advantage?",

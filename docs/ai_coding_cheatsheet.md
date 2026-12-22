@@ -1,6 +1,6 @@
 # AI-Assisted Coding for Research: Cheat Sheet
 
-*FSE Deep Learning Workshop, Session 07 — The University of Manchester*
+*FSE Deep Learning Workshop, Session 04 — The University of Manchester*
 
 ## 1. Which tool, for what (and data boundaries)
 
@@ -67,7 +67,7 @@ Adapt to match your School, funder (e.g. UKRI), and journal guidelines:
 
 ---
 
-## 5. Six classic bugs (all appear in Session 07)
+## 5. Six classic bugs (all appear in Session 04)
 
 | Bug | Symptom | Fix |
 |---|---|---|

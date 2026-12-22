@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """
-Train the catch-up checkpoints for SE04 and SE05 and (optionally) publish them.
+Train the catch-up checkpoints for SE05 and SE06 and (optionally) publish them.
 
 Participants who fall behind can load these with ``utils.catch_up(key, model=...)``.
-The recipes match the solution notebooks, with more epochs. Run on a GPU
+The recipes use the same number of epochs as the solution notebooks, so the
+weights match what people see live. Run on a GPU
 (Colab, CSF3, a workstation):
 
     python tools/train_checkpoints.py                      # train everything except ISIC
-    python tools/train_checkpoints.py --only SE04_mobilenet SE05_unet_cracks
+    python tools/train_checkpoints.py --only SE05_mobilenet SE06_unet_cracks
     python tools/train_checkpoints.py --include-isic       # also ISIC 2016 (about 1 GB download)
     python tools/train_checkpoints.py --upload             # train, then upload to the v2-checkpoints release
     python tools/train_checkpoints.py --fast               # 1-epoch smoke test on a small subset
@@ -76,7 +77,7 @@ def train_neu(key, args, device):
     from torchvision.datasets import ImageFolder
     raw = utils.data.download_dataset('neu-cls', dest_path=args.data, extract=True, remove_compressed=False)
     folders = prepare_neu_cls(raw, args.data / 'NEU-CLS-split')
-    pretrained = key == 'SE04_resnet18'
+    pretrained = key == 'SE05_resnet18'
     train_ds = _subset(ImageFolder(folders['train'], neu_transforms(True, pretrained=pretrained)), args.fast)
     val_ds = _subset(ImageFolder(folders['val'], neu_transforms(False, pretrained=pretrained)), args.fast)
     test_ds = _subset(ImageFolder(folders['test'], neu_transforms(False, pretrained=pretrained)), args.fast)
@@ -84,17 +85,17 @@ def train_neu(key, args, device):
                for name, ds in [('train', train_ds), ('val', val_ds), ('test', test_ds)]}
 
     if pretrained:
-        model, epochs, lr = resnet18_classifier(n_classes=6), 10, 3e-4
+        model, epochs, lr = resnet18_classifier(n_classes=6), 5, 3e-4
     else:
-        model, epochs, lr = MobileNetV1(n_classes=6, in_channels=1), 60, 3e-3
+        model, epochs, lr = MobileNetV1(n_classes=6, in_channels=1), 25, 3e-3
     epochs = 1 if args.fast else epochs
     model.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.OneCycleLR(optimizer, max_lr=lr, epochs=epochs,
                                                     steps_per_epoch=len(loaders['train']))
     train_model(model, nn.CrossEntropyLoss(), optimizer, train_loader=loaders['train'], val_loader=loaders['val'],
-                num_epochs=epochs, scheduler=scheduler, amp=True, early_stopping=True, patience=15,
-                return_best_model=True, device=device, verbose=args.verbose)
+                num_epochs=epochs, scheduler=scheduler, amp=True, return_best_model=True, device=device,
+                verbose=args.verbose)
     return model, {'test_accuracy': _accuracy(model, loaders['test'], device)}
 
 
@@ -112,24 +113,24 @@ def train_segmentation(key, args, device):
     val_dl = DataLoader(_subset(val_ds, args.fast), batch_size=8, num_workers=2)
     test_dl = DataLoader(_subset(test_ds, args.fast), batch_size=8, num_workers=2)
     loss_fn = DiceBCELoss()
-    common = dict(train_loader=train_dl, val_loader=val_dl, amp=True, early_stopping=True, patience=15,
-                  return_best_model=True, device=device, verbose=args.verbose, metrics={'dice': dice_score})
+    common = dict(train_loader=train_dl, val_loader=val_dl, amp=True, return_best_model=True,
+                  device=device, verbose=args.verbose, metrics={'dice': dice_score})
 
     if 'resnet' in key:
         model = ResNetUNet(out_channels=1).to(device)
         for p in model.encoder_parameters():           # phase 1: frozen encoder
             p.requires_grad = False
-        warm = 1 if args.fast else 10
+        warm = 1 if args.fast else 5
         optimizer = torch.optim.AdamW(model.decoder_parameters(), lr=1e-3, weight_decay=1e-4)
         train_model(model, loss_fn, optimizer, num_epochs=warm, **common)
         for p in model.encoder_parameters():           # phase 2: fine-tune everything
             p.requires_grad = True
-        epochs = 1 if args.fast else 60
+        epochs = 1 if args.fast else 25
         optimizer = torch.optim.AdamW([{'params': model.encoder_parameters(), 'lr': 1e-4},
                                        {'params': model.decoder_parameters(), 'lr': 1e-3}], weight_decay=1e-4)
     else:
         model = UNet(in_channels=3, out_channels=1, base=32).to(device)
-        epochs = 1 if args.fast else 100
+        epochs = 1 if args.fast else 30
         optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
     train_model(model, loss_fn, optimizer, num_epochs=epochs, scheduler=scheduler, **common)
@@ -139,7 +140,7 @@ def train_segmentation(key, args, device):
 def upload(files):
     if subprocess.run(['gh', 'release', 'view', RELEASE], capture_output=True).returncode != 0:
         subprocess.run(['gh', 'release', 'create', RELEASE, '--prerelease', '--title', 'Workshop v2 catch-up checkpoints',
-                        '--notes', 'Pre-trained weights loaded by utils.catch_up() in the SE04/SE05 notebooks.'],
+                        '--notes', 'Pre-trained weights loaded by utils.catch_up() in the SE05/SE06 notebooks.'],
                        check=True)
     subprocess.run(['gh', 'release', 'upload', RELEASE, *map(str, files), '--clobber'], check=True)
 
@@ -164,7 +165,7 @@ def main(argv=None) -> int:
     for key in keys:
         utils.set_seed(42)
         print(f'\n=== {key}: {registry[key]["description"]}')
-        model, scores = (train_neu if key.startswith('SE04') else train_segmentation)(key, args, device)
+        model, scores = (train_neu if key.startswith('SE05') else train_segmentation)(key, args, device)
         path = args.out / registry[key]['filename']
         torch.save({k: v.cpu() for k, v in model.state_dict().items()}, path)
         written.append(path)

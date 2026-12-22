@@ -1,5 +1,5 @@
 """
-Checks for SE07 (AI-assisted coding for research).
+Checks for SE04 (AI-assisted coding for research).
 
 Code written with an AI assistant must be *verified*, not trusted. These helpers
 turn the verification step into quick, objective checks:
@@ -30,7 +30,7 @@ def _report(name: str, ok: bool, hint: str = '') -> bool:
 
 # ---------------------------------------------------------------------------- dataset
 def check_dataset(cls, df) -> bool:
-    """Check an ``AirfoilDataset(df)`` implementation against the SE07 specification.
+    """Check an ``AirfoilDataset(df)`` implementation against the SE04 specification.
 
     Spec: a ``torch.utils.data.Dataset`` whose length is the number of rows and
     whose item ``i`` is ``(x, y)``: ``x`` the five inputs of row ``i`` as a float32
@@ -89,7 +89,7 @@ def _loop_call_order(fn: Callable) -> Tuple[Dict[str, int], bool]:
 
 
 def check_training_code(namespace: dict, df) -> bool:
-    """Look for six classic bugs in the SE07 airfoil training script.
+    """Look for six classic bugs in the SE04 airfoil training script.
 
     ``namespace`` is ``globals()`` of the notebook and must define ``prepare_data``,
     ``make_model``, ``train``, ``predict`` and ``run_experiment`` as in the script.

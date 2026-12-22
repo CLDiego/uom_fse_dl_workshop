@@ -25,7 +25,7 @@ EXERCISE = {'hints': ['Use Resize, flips, rotation and Normalize']}
 
 @pytest.fixture
 def checker():
-    return ExerciseChecker('SE04')
+    return ExerciseChecker('SE05')
 
 
 def test_transforms_v1_pass(checker):
@@ -75,9 +75,9 @@ def test_extract_exercise_from_notebook():
 
 
 def test_show_solution_reads_local_solutions(capsys):
-    code = utils.show_solution('SE04', 4)
+    code = utils.show_solution('SE05', 4)
     assert code is not None and 'Exercise 4' in code
-    assert 'Solution for SE04' in capsys.readouterr().out
+    assert 'Solution for SE05' in capsys.readouterr().out
 
 
 def test_catch_up_loads_registered_checkpoint(tmp_path, monkeypatch):
