@@ -1,4 +1,4 @@
-"""Diagrams for Session 0, the pre-read. Run this file to rebuild figs/SE00/*.png and the banner figs/se_00.png."""
+"""Diagrams for Session 0, the pre-read. Run this file to rebuild figs/SE00/*.png."""
 
 import sys
 from pathlib import Path
@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
-import matplotlib.image as mpimg  # noqa: E402
 import numpy as np  # noqa: E402
 from numpy.polynomial import Polynomial  # noqa: E402
 
@@ -143,35 +142,3 @@ f.text(X(-1.75) + .2, Y(-1.75) - .2, 2, 'start', 14, bold=True)
 f.text(7.7, .55, 4.0, '**1** Predict\n**2** Measure the loss\n**3** Find the slope\n**4** Step against the slope', 15, gap=.8)
 f.text(7.7, 3.1, 4.0, 'A smaller slope gives a shorter step.', 14)
 f.save()
-
-# ---------------------------------------------------------------- the banner
-f = Figure('SE00', 'banner', 3.34)
-f.box(0, 0, 7.22, 3.34, fill=BLUE, line=False)
-f.box(7.22, 0, 4.78, 3.34, fill='#262626', line=False)
-f.text(.52, .52, 6.6, 'SESSION // 00', 46, colour=GREY)
-f.text(.54, 1.32, 6.6, 'BEFORE THE WORKSHOP', 26, colour=GREY)
-f.text(.58, 2.42, 6, 'FACULTY OF\nSCIENCE AND ENGINEERING', 17, colour=GREY, gap=.2)
-
-
-def cube(cx, cy, s, top, right, left):
-    """One isometric cube with its top corner at (cx, cy)."""
-    a, b = s * .866, s * .5
-    f.curve([(cx, cy), (cx + a, cy + b), (cx, cy + 2 * b), (cx - a, cy + b)], fill=top)
-    f.curve([(cx - a, cy + b), (cx, cy + 2 * b), (cx, cy + 2 * b + s), (cx - a, cy + b + s)], fill=left)
-    f.curve([(cx + a, cy + b), (cx, cy + 2 * b), (cx, cy + 2 * b + s), (cx + a, cy + b + s)], fill=right)
-
-
-for level in range(2, -1, -1):                                 # a 3 x 3 x 3 array with one slice pulled out
-    for i in range(3):
-        for j in range(3):
-            shift = .75 if j == 2 else 0
-            x, y = 8.95 + (i - j) * .36 - shift * .8, .42 + (i + j) * .21 + level * .43 + shift * .46
-            tone = ('#E3C684', '#9A7C3E', '#C4A257') if j == 2 else ('#F1F1F1', '#8C8C8C', '#BDBDBD')
-            cube(x + .55, y, .33, *tone)
-f.line(.52, .465, 10.5, .465, colour=GREY, weight=1.2)
-logo = mpimg.imread(ROOT / 'figs' / 'se_01.png')[1509:1840, 5622:6412, :3].copy()
-below = logo[230:]                                            # the art of Session 1 shows behind the last line
-below[below.min(axis=2) < .6] = (.149, .149, .149)
-f.picture(logo, 10.3, 2.55, 1.4)
-f.ax.images[-1].set_zorder(6)
-f.save(ROOT / 'figs' / 'se_00.png')

@@ -185,7 +185,7 @@ uom_fse_dl_workshop/
 ├── SE##_CA_*.ipynb               # code-along notebooks (generated from the solutions)
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
 ├── docs/                         # handouts and the authoring guide
-├── figs/                         # figures and banners; src/SE##.py draws the diagrams in figs/SE##/
+├── figs/                         # figures and banners; src/SE##.py draws the diagrams in figs/SE##/, src/banners.py the banners
 ├── website/                      # workshop website; slides/SE##.pdf are the slides for participants
 ├── slides/src/assets/            # images and results shared by the slides and the diagrams
 ├── training_data/                # small bundled datasets
