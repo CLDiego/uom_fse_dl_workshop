@@ -3,6 +3,7 @@ Image dataset helpers for the Day 2 sessions.
 
 * ``prepare_neu_cls`` turns the NEU-CLS download into an ``ImageFolder`` layout
   with a stratified train/validation/test split (SE05).
+* ``CachedImageFolder`` is an ``ImageFolder`` that decodes every file only once (SE05).
 * ``SegmentationFolder`` pairs images with masks and applies torchvision v2
   transforms *jointly*, so a random flip or crop is identical for the image and
   its mask (SE06).
@@ -19,8 +20,9 @@ from typing import Callable, Dict, List, Optional, Sequence
 import numpy as np
 import torch
 from PIL import Image
+from torchvision.datasets import ImageFolder
 
-__all__ = ['prepare_neu_cls', 'SegmentationFolder', 'neu_transforms', 'segmentation_transforms',
+__all__ = ['prepare_neu_cls', 'CachedImageFolder', 'SegmentationFolder', 'neu_transforms', 'segmentation_transforms',
            'get_segmentation_dataset', 'SEGMENTATION_DATASETS',
            'IMAGENET_MEAN', 'IMAGENET_STD', 'NEU_MEAN', 'NEU_STD']
 
@@ -108,6 +110,25 @@ def prepare_neu_cls(dataset_path, out_dir=None, val_fraction: float = 0.15, test
         total = {s: sum(c[s] for c in counts.values()) for s in ('train', 'val', 'test')}
         print(f"{len(by_class)} classes · train {total['train']} · val {total['val']} · test {total['test']} images")
     return splits
+
+
+class CachedImageFolder(ImageFolder):
+    """An ``ImageFolder`` that keeps the decoded images in memory.
+
+    Opening and decoding a file takes longer than flipping or rotating it, and a
+    small dataset fits in memory. The images are read once, when the dataset is
+    created; the random transforms still run every time an item is requested.
+    """
+
+    def __init__(self, root, transform: Optional[Callable] = None):
+        super().__init__(root, transform=transform)
+        self._images = {path: self._read(path) for path, _ in self.samples}
+        self.loader = self._images.__getitem__
+
+    @staticmethod
+    def _read(path):
+        with Image.open(path) as img:
+            return img.convert('RGB')
 
 
 class SegmentationFolder(torch.utils.data.Dataset):
