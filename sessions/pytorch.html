@@ -23,18 +23,23 @@
   <div class="text">
     <h2>Most errors are shape errors</h2>
     <p class="lede">A tensor is an array of numbers with a shape. A grey image is (height, width). A network wants (batch, channels, height, width).</p>
+    <p>In the drawing, a flat sheet is height and width. Channels give the sheet a depth. A frame around the images is the batch.</p>
     <p><code>unsqueeze</code> adds a dimension of size 1. <code>stack</code> joins tensors along a new dimension. A reduction such as <code>mean(dim=0)</code> removes a dimension.</p>
-    <p class="try"><b>Try this</b>Turn one image into a batch of 32 that a network accepts: (32, 1, 200, 200). It takes two operations. Can you find both orders that work?</p>
+    <p class="try"><b>Try this</b>Turn one image into a batch of 32 that a network accepts: (32, 1, 200, 200). It takes two operations. Can you find both orders that work? Then start with a colour image. Why is one operation enough?</p>
     <p class="warn"><b>When you see an error</b>If PyTorch says that shapes cannot be multiplied, or that it expected a 4D input, print <code>x.shape</code> before anything else.</p>
   </div>
   <figure class="fig" id="fig-shapes" data-page="9">
-    <div class="gridhead"><span>Start: one steel image, 200 by 200 pixels</span></div>
-    <div class="ops" id="ops"></div>
-    <p class="shape" id="shape" aria-live="polite"></p>
+    <div class="bar">
+      <fieldset class="seg" id="start"><legend>Start with one image</legend><button type="button" data-v="grey" aria-pressed="true">Grey</button><button type="button" data-v="colour" aria-pressed="false">Colour</button></fieldset>
+      <div class="ops"><button type="button" class="btn" id="undo">Undo</button><button type="button" class="btn" id="clear">Start again</button></div>
+    </div>
+    <div class="opgroups" id="ops"></div>
+    <div class="dims" id="shape" aria-live="polite"></div>
     <svg class="plot" id="blocks" role="img" aria-label="Drawing of the tensor"></svg>
-    <div class="code" style="margin-top:16px"><button type="button">Copy</button><pre id="history"><span></span></pre></div>
+    <p id="happened" aria-live="polite"></p>
     <div class="verdict" id="ready" aria-live="polite"></div>
-    <div style="margin-top:12px" class="ops"><button type="button" class="btn" id="undo">Undo</button><button type="button" class="btn" id="clear">Start again</button></div>
+    <div class="code" style="margin-top:16px"><button type="button">Copy</button><pre id="history"><span></span></pre></div>
+    <figcaption>Drawn surfaces, not real photos. Each small square stands for 10 by 10 pixels. Faded buttons do not fit the current shape.</figcaption>
   </figure>
 </div></section>
 
