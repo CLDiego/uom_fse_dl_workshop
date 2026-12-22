@@ -1,8 +1,9 @@
 """
-SE02-specific plotting utilities for binary classification visualization.
+SE02-specific plotting utilities: airfoil noise spectra and binary classification.
 
 This module provides Plotly-based interactive visualizations for the
 SE02 workshop on Artificial Neural Networks, including:
+- Measured airfoil spectra, model predictions and residuals
 - 2D classification scatter plots with decision boundaries
 - Probability field visualizations
 - Training loss curves
@@ -19,7 +20,10 @@ __all__ = [
     'plot_2d_classification',
     'plot_training_loss',
     'plot_model_comparison',
-    'get_plotly_layout'
+    'get_plotly_layout',
+    'plot_spectra',
+    'plot_spectrum_fit',
+    'plot_residuals',
 ]
 
 # Font configuration
@@ -205,6 +209,8 @@ def plot_2d_classification(
     
     # Apply layout
     fig.update_layout(**get_plotly_layout(title, width, height, x_label=x_label, y_label=y_label))
+    if show_probabilities:                                  # keep the legend clear of the colour bar
+        fig.update_layout(legend=dict(x=0.01, y=0.99))
     
     return fig
 
@@ -457,3 +463,60 @@ def plot_model_comparison(
     )
     
     return fig
+
+
+# --------------------------------------------------------------------------
+# Airfoil self-noise: figures for the live cells
+# --------------------------------------------------------------------------
+
+#: Wind-tunnel run shown throughout the session: chord 0.305 m, angle 0°, 39.6 m/s.
+#: A typical run: over the fast runs of this airfoil the hump is mostly cut off, and a straight line fits by luck.
+EXAMPLE_RUN = {'chord_m': 0.3048, 'angle_deg': 0.0, 'velocity_ms': 39.6}
+
+
+def _airfoil_run(df, **conditions):
+    for column, value in conditions.items():
+        df = df[df[column] == value]
+    return df.sort_values('frequency_hz')
+
+
+def plot_spectra(df) -> go.Figure:
+    """Measured noise spectra of one airfoil at every flow speed."""
+    runs = _airfoil_run(df, chord_m=EXAMPLE_RUN['chord_m'], angle_deg=EXAMPLE_RUN['angle_deg'])
+    colours = ['#0072B2', '#009E73', '#E69F00', '#D55E00']
+    fig = go.Figure()
+    for (speed, run), colour, symbol in zip(runs.groupby('velocity_ms'), colours, ('circle', 'square', 'diamond', 'x')):
+        fig.add_trace(go.Scatter(x=run['frequency_hz'], y=run['spl_db'], mode='lines+markers', name=f'{speed:g} m/s',
+                                 line=dict(color=colour), marker=dict(symbol=symbol, size=8)))
+    fig.update_layout(**get_plotly_layout('Measured noise of one airfoil at four flow speeds', 850, 420,
+                                          'frequency [Hz]', 'sound pressure level [dB]'))
+    return fig.update_xaxes(type='log', zeroline=False)
+
+
+def plot_spectrum_fit(df, models, title: str = 'One measured spectrum, and the prediction') -> go.Figure:
+    """Compare models with the measured spectrum of one wind-tunnel run.
+
+    Args:
+        df: The airfoil table.
+        models: ``{name: function}``. Each function takes raw inputs, shape ``(n, 5)``, and returns SPL in dB.
+    """
+    from .regression_plots import plot_feature_slice
+    run = _airfoil_run(df, **EXAMPLE_RUN)
+    freq = np.logspace(np.log10(200), np.log10(20000), 200)
+    others = run[['angle_deg', 'chord_m', 'velocity_ms', 'thickness_m']].iloc[0].to_numpy()
+    grid = np.column_stack([freq, np.tile(others, (len(freq), 1))])
+    return plot_feature_slice(freq, {name: predict(grid) for name, predict in models.items()},
+                              x_measured=run['frequency_hz'], y_measured=run['spl_db'], log_x=True,
+                              x_label='frequency [Hz]', y_label='sound pressure level [dB]', title=title)
+
+
+def plot_residuals(freq, residuals) -> go.Figure:
+    """Prediction errors against frequency. A good model scatters evenly around zero."""
+    residuals = np.asarray(residuals, dtype=float).ravel()
+    fig = go.Figure(go.Scatter(x=np.asarray(freq).ravel(), y=residuals, mode='markers',
+                               marker=dict(color=COLORS['class_0'], size=7, opacity=.65)))
+    fig.update_layout(**get_plotly_layout(
+        f'Test errors: mean {residuals.mean():+.1f} dB, spread {residuals.std():.1f} dB', 850, 360,
+        'frequency [Hz]', 'predicted − measured [dB]'))
+    fig.update_xaxes(type='log', zeroline=False)
+    return fig.add_hline(y=0, line_dash='dash')
