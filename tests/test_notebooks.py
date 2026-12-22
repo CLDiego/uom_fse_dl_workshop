@@ -194,6 +194,41 @@ def test_notebooks_respect_blank_budget():
         assert blanks <= build_notebooks.MAX_BLANKS, f'{sl_path.name} has {blanks} blanks (max {build_notebooks.MAX_BLANKS})'
 
 
+def test_typed_lines_become_prompts(tmp_path, monkeypatch):
+    cell = _code('# Exercise 1: type\nfor i in range(3):\n    # 1) square\n    y = i ** 2\n    print(y)\nz = 1\nw = 2\n')
+    cell['metadata'] = {'workshop': {'typed': ['    y = i ** 2', 'z = 1', 'w = 2']}}
+    sl = tmp_path / 'solutions' / 'SE09_SL_Typed.ipynb'
+    sl.parent.mkdir()
+    sl.write_text(json.dumps(_nb([cell])))
+    monkeypatch.setattr(build_notebooks, 'ROOT', tmp_path)
+    _, ca, _ = build_notebooks.build(sl)
+    assert ''.join(ca['cells'][0]['source']) == (
+        '# Exercise 1: type\nfor i in range(3):\n    # 1) square\n    \n    print(y)\n\n')
+    assert 'y = i ** 2' in ''.join(ca['cells'][1]['source'])            # solution reveal keeps the code
+    cell['metadata']['workshop']['typed'] = ['not there']
+    sl.write_text(json.dumps(_nb([cell])))
+    with pytest.raises(ValueError):
+        build_notebooks.build(sl)
+
+
+def test_code_along_standard():
+    migrated = 0
+    for sl_path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        nb = json.loads(sl_path.read_text(encoding='utf-8'))
+        if nb['metadata'].get('workshop', {}).get('code_along'):
+            migrated += 1
+            assert build_notebooks.check_code_along(nb) == [], sl_path.name
+    assert migrated >= 1
+
+
+def test_code_along_standard_reports_problems():
+    typed = _code('# Exercise 1: type\na = 1\nb = 2\n')
+    typed['metadata'] = {'workshop': {'typed': ['a = 1', 'b = 2']}}
+    long_run = _code('\n'.join(f'x{i} = {i}' for i in range(20)))
+    problems = ' '.join(build_notebooks.check_code_along(_nb([typed, long_run])))
+    assert '2 typed lines' in problems and '20 lines' in problems and 'heading' in problems
+
+
 def test_notebooks_preserve_math_depth_and_modern_apis():
     for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-35-7]_SL_*.ipynb')):
         nb = json.loads(sl_path.read_text(encoding='utf-8'))
@@ -219,6 +254,26 @@ def test_slide_decks_hygiene():
             assert '2027' not in full_text, f'{deck.name} slide {idx} still has stale 2027 footer'
             assert 'CREATINGTENSORS' not in full_text, f'{deck.name} slide {idx} still has CREATINGTENSORS typo'
             assert 'torch.eig(' not in full_text, f'{deck.name} slide {idx} still references removed torch.eig()'
+
+
+def test_slide_code_matches_the_notebooks():
+    """Code panels built with tools/deck.py must show the code of the solution notebook."""
+    pptx = pytest.importorskip('pptx')
+    panels = 0
+    for deck in sorted((ROOT / 'slides').glob('SE*.pptx')):
+        for idx, slide in enumerate(pptx.Presentation(deck).slides, 1):
+            for shape in slide.shapes:
+                parts = shape.name.split()
+                if len(parts) != 3 or parts[0] != 'code':
+                    continue
+                panels += 1
+                nb = json.loads(next((ROOT / 'solutions').glob(f'{parts[1]}_SL_*.ipynb')).read_text(encoding='utf-8'))
+                cell = next(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code'
+                            and ''.join(c['source']).startswith(f'# Exercise {parts[2]} '))
+                for line in shape.text_frame.text.split('\n'):
+                    assert line.strip() in cell, (f'{deck.name} slide {idx} shows code that is not in the notebook: {line!r}. '
+                                                  f'Run python slides/src/{deck.stem}.py')
+    assert panels >= 6
 
 
 def test_no_broken_markdown_tables():

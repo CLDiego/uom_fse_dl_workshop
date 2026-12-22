@@ -184,12 +184,19 @@ uom_fse_dl_workshop/
 ├── docs/                         # handouts (AI coding cheat sheet)
 ├── figs/                         # figures and banners
 ├── slides/                       # session slides (SE01–SE07, .pptx with speaker notes)
+│   ├── template.pptx             # layouts, colours and fonts
+│   └── src/SE##.py               # slide content; run a file to rebuild its deck
 ├── training_data/                # small bundled datasets
-├── tools/                        # notebook build, branch and checkpoint scripts
+├── tools/                        # notebook, slide, branch and checkpoint scripts
 ├── tests/                        # tests for the helper package and notebooks
 └── utils/                        # helper package used by the notebooks
     ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
+
+Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
+(15 lines at most) and *Take-home* cells (after the session). Edit the solution notebook, then run
+`python tools/build_notebooks.py` and `python slides/src/SE##.py`. Code on the slides is read from the notebook, and the tests
+fail if the two disagree. Building slides needs `pip install python-pptx pygments`.
 
 Slides are in `slides/` as PowerPoint files with speaker notes; export PDFs from PowerPoint so the deck fonts are used.
 
