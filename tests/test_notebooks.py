@@ -328,3 +328,10 @@ def test_feature_map_is_exact_and_repeatable():
     variance = torch.linalg.eigvalsh(torch.cov(x.T)).flip(0)[:2]          # two largest, from the covariance
     ours = torch.stack([torch.tensor(trace.x), torch.tensor(trace.y)]).var(dim=1)
     assert torch.allclose(ours.float(), variance, rtol=1e-3)
+
+
+def test_every_cell_has_its_own_id():
+    """The notebook format requires it. Jupyter warns or repairs the file otherwise."""
+    for path in set_branch._notebooks(ROOT):
+        ids = [cell.get('id') for cell in json.loads(path.read_text(encoding='utf-8'))['cells']]
+        assert all(ids) and len(set(ids)) == len(ids), f'{path.name} has missing or repeated cell ids'
