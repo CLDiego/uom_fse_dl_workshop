@@ -56,15 +56,22 @@ f.box(7.5, 1.35, 3.6, 2.7, line=ORANGE, weight=3.5)
 f.save()
 
 # ---------------------------------------------------------------- 3. shapes
-f = Figure('SE01', 'shape_ladder', 2.5)
-for i, (shape, words) in enumerate([('(200, 200)', 'height, width'), ('(1, 200, 200)', 'channel added'),
-                                    ('(1, 1, 200, 200)', 'batch added')]):
-    x = .5 + i * 4.15
-    f.box(x, .7, 2.7, .95, shape, size=16, fill=f.fg if i == 2 else None)
-    f.text(x, 1.8, 2.7, words, 14, align='center')
+f = Figure('SE01', 'shape_ladder', 4.1)
+for i, (shape, words) in enumerate([('(200, 200)', 'a flat sheet:\nheight, width'), ('(1, 200, 200)', 'the sheet has a depth:\n1 channel'),
+                                    ('(1, 1, 200, 200)', 'a frame around it:\na batch of 1 image')]):
+    x, y, side, deep = .95 + i * 4.15, .75, 1.75, .26
+    f.picture(STEEL, x, y, side)
+    f.box(x, y, side, side)
     if i:
-        f.line(x - 1.4, 1.175, x - .05, 1.175, arrow=True)
-        f.text(x - 1.5, .75, 1.55, 'unsqueeze(0)', 12, align='center')
+        top, right = y - deep * .7, x + side
+        f.curve([(x, y), (x + deep, top), (right + deep, top), (right, y)], colour=f.fg, weight=1.5, fill=MID)
+        f.curve([(right, y), (right + deep, top), (right + deep, top + side), (right, y + side)], colour=f.fg, weight=1.5, fill=MID)
+        f.line(x - 1.85, 1.6, x - .4, 1.6, arrow=True)
+        f.text(x - 2.0, 1.15, 1.6, 'unsqueeze(0)', 12, align='center')
+    if i == 2:
+        f.box(x - .22, .3, side + .7, 2.42, line=ORANGE, weight=3.5)
+    f.text(x - .65, 2.85, 3.05, shape, 16, align='center')
+    f.text(x - .65, 3.25, 3.05, words, 13, align='center')
 f.save()
 
 # ---------------------------------------------------------------- 4. unfold

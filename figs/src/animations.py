@@ -36,7 +36,7 @@ def overfitting(page):
 
 def shapes(page):
     yield 1500
-    for name in ('x.unsqueeze(0)', 'torch.stack([x] * 32)'):
+    for name in ('x.unsqueeze(0)', 'torch.stack(images)'):
         page.locator('#ops button', has_text=name).click()
         yield 2600
 
@@ -88,7 +88,8 @@ def attention(page):
 # session: (file, page, figure, recording, extra CSS)
 RECORDINGS = {
     'SE00': ('overfitting', 'pre-read', 'fig-overfitting', overfitting, ''),
-    'SE01': ('image_to_batch', 'pytorch', 'fig-shapes', shapes, '#undo,#clear,.code button{display:none!important}'),
+    'SE01': ('image_to_batch', 'pytorch', 'fig-shapes', shapes,
+             '#fig-shapes .bar,.opgroups>div:not(:nth-child(2)),#fig-shapes .code{display:none!important}'),
     'SE02': ('learning_rates', 'neural-networks', 'fig-neuron', learning_rates, '#fig-neuron .bar:first-child{display:none}'),
     'SE03': ('patience', 'training', 'fig-early-stopping', patience, ''),
     'SE04': ('broadcasting', 'ai-coding', 'fig-broadcasting', broadcasting, ''),
