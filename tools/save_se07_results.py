@@ -7,7 +7,7 @@ test images of NEU-CLS) and ``training_data/se07_metal_nut.npz`` (patch scores o
 the MVTec AD test images), about 0.4 MB together. ``utils.data.load_se07_results``
 reads them. Also prints the scores to compare with the slides.
 
-Needs Hugging Face access. Takes about two minutes on a GPU, ten on a CPU::
+Needs Hugging Face access. Takes about two minutes, also on a CPU::
 
     python tools/save_se07_results.py
 """

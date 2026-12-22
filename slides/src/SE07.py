@@ -13,7 +13,7 @@ from deck import BLUE, CENTER, GREY, MID, ORANGE, OVAL, WHITE, Deck  # noqa: E40
 
 ASSETS = Path(__file__).parent / 'assets'
 STEEL = ASSETS / 'se07_patches.png'
-NUTS = ASSETS / 'se07_nuts.png'
+NUT, NUTS = ASSETS / 'se07_nut_good.png', ASSETS / 'se07_nuts.png'
 d = Deck('SE07')
 
 WORDS = ['rust', 'corrosion', 'crack', 'fracture', 'cloud', 'sky']
@@ -33,18 +33,6 @@ def padlock(s, x, y, w, colour):
     s.curve([(x + .2 * w, y + .75 * w)] + [(x + w / 2 + .3 * w * math.cos(a), y + .4 * w + .33 * w * math.sin(a)) for a in arc]
             + [(x + .8 * w, y + .75 * w)], colour=colour, weight=6)
     s.box(x, y + .65 * w, w, .75 * w, fill=colour, line=False)
-
-
-def crop(s, path, x, y, w, columns, column, alt):
-    """One tile of a strip of square pictures with narrow gaps."""
-    pic = s.picture(path, x, y, w=w, alt=alt)
-    width, height = pic.image.size
-    side, gap = (width - 20 * (columns - 1)) / columns, 20
-    pic.crop_left = column * (side + gap) / width
-    pic.crop_right = 1 - (column * (side + gap) + side) / width
-    pic.crop_bottom = 1 - side / height
-    pic.width = pic.height = int(w * 914400)
-    return pic
 
 
 # ------------------------------------------------------------------ opening
@@ -250,10 +238,10 @@ s.line(9.95, y, 11.9, y, arrow=True, weight=2)
 s.line(17.95, y, 20.3, y, arrow=True, weight=2)
 s.text(1.11, 9.6, 19.8, .6, 'The table of weights grows with the **square** of the number of patches. Tile large images.', size=21)
 
-s = d.grey('WITH LITTLE DATA, IT IS A DRAW', P, '''
+s = d.grey('WITH LITTLE DATA, THE CNN KEEPS UP', P, '''
 [31:00] Is it better than a CNN? We fine-tuned both on satellite images: ten land-cover classes, a hundred images per class, three epochs, the same budget.
 
-93.3 against 94.0. That is a gap of four images out of 600, from one run. It is noise. So: a draw.
+93.3 against 94.0. That is a gap of four images out of 600. We repeated the run and got 92.0 against 94.3. So the ResNet is at least as good here, and a few points can be chance.
 
 With little data, pretraining does most of the work, and the architecture matters less. Transformers pull ahead with more data and bigger models. That is exactly where foundation models come from.
 
@@ -270,7 +258,7 @@ for i, (name, words, acc) in enumerate([('ViT-Tiny', '5.5 M parameters', .933), 
     s.box(11.7, y + .7, 6.6, .9)
     s.box(11.7, y + .7, 6.6 * acc, .9, fill=s.fg if i else MID, line=False)
     s.text(18.55, y + .6, 2.8, 1.1, f'{acc:.1%}', size=30, anchor='middle')
-s.text(11.7, 7.65, 9.2, 2, '**0.7 points** is 4 images out of 600, from one run.\n**Pretraining** does most of the work here.', size=23, gap=14)
+s.text(11.7, 7.65, 9.2, 2, '**0.7 points** is 4 images out of 600. A second run gave 92.0% and 94.3%.\n**Pretraining** does most of the work here.', size=23, gap=14)
 s.source('Data: EuroSAT, Helber et al., 2019 (MIT licence). Test accuracy on 600 images, one random seed.')
 
 # ------------------------------------------------------------------ part 3: few labels
@@ -365,21 +353,21 @@ bottom = s.code(4, 8.5, 2.95, 12.4)
 s.text(8.5, bottom + .5, 12.4, 2.4, '**fit** sees only the few labelled rows.\n**score** uses images that the classifier has never seen.\nThen change **SHOTS** to 1.', size=22, gap=14)
 
 s = d.blue('SIXTY LABELS ARE ENOUGH', P, '''
-[50:00] In our run: about 97 per cent with ten labels per class. Even with one single image per class, about 85. The exact number depends on which images are drawn.
+[50:00] In our run: about 99 per cent with ten labels per class. Even with one single image per class, about 82. The exact number depends on which images are drawn.
 
 The second line is the same experiment with a ResNet-18 trained on ImageNet. It is lower everywhere, but it is not bad either. You can run that comparison in take-home part E.
 
 This experiment took you ten minutes. Do it with your own data before you train anything.
 ''')
 s.pill('RUN · SECTION 3')
-s.text(1.11, 3.0, 9, 2, '~97%', size=110)
+s.text(1.11, 3.0, 9, 2, '~99%', size=110)
 s.text(1.11, 5.3, 8.6, 1, 'of new images correct, after training on 60', size=24)
-s.text(1.11, 6.9, 8.6, 3, '**One** image per class already gives about 85%.\nThe steepest gain is from the **first five** labels.\nIn session 5 we used **1,260** labelled images.', size=22, gap=14)
-s.line_chart(10.9, 2.8, 10.0, 7.1, {'DINOv2': [(1, 85), (3, 94), (5, 96), (10, 97.5), (20, 99)],
-                                    'ResNet-18': [(1, 75), (3, 89), (5, 93), (10, 95), (20, 98)]},
+s.text(1.11, 6.9, 8.6, 3, '**One** image per class already gives about 82%.\nThe steepest gain is from the **first five** labels.\nIn session 5 we used **1,260** labelled images.', size=22, gap=14)
+s.line_chart(10.9, 2.8, 10.0, 7.1, {'DINOv2': [(1, 82.2), (3, 94.4), (5, 96.8), (10, 98.6), (20, 99.6)],
+                                    'ResNet-18': [(1, 73.0), (3, 88.0), (5, 93.6), (10, 95.6), (20, 97.4)]},
              'labelled images per class', 'test accuracy [%]', y_range=(70, 100, 10), x_range=(0, 20, 5), colours=[ORANGE, GREY],
              alt='Accuracy against labelled images per class. DINOv2 is above ResNet-18 at every point.')
-s.source('Data: NEU surface defect database. Mean of three random choices of labelled images, read to the nearest half per cent.')
+s.source('Data: NEU surface defect database. 270 test images. Mean of three random choices of labelled images.')
 
 s = d.grey('ATTENTION MAPS ARE A HINT, NOT A PROOF', P, '''
 [51:00] What does the model look at? The attention weights are a table, so we can plot one row: how much the CLS token attends to every patch.
@@ -407,7 +395,7 @@ s = d.divider('PART IV:', 'DEFECTS WITHOUT TRAINING', 'You have hundreds of good
 
 Run the first cell of section 4. The data is MVTec AD, the standard benchmark for industrial inspection. We use metal nuts: 220 good ones to learn from, 115 to inspect.
 ''')
-crop(s, NUTS, 15.0, 2.5, 5.9, 5, 0, 'A metal nut without defects')
+s.picture(NUT, 15.0, 2.5, w=5.9, alt='A metal nut without defects')
 
 s = d.grey('REMEMBER WHAT NORMAL LOOKS LIKE', P, '''
 [53:30] In session 3 an autoencoder learned what normal heart sounds are, and flagged what did not fit. We do the same here, but DINOv2 has already done the learning.
@@ -419,7 +407,7 @@ Exercise 5. Type with me. Step 1: the features of all patches of the good images
 [switch to the notebook, then run the check cell]
 ''')
 s.pill('TYPE ALONG · EXERCISE 5')
-crop(s, NUTS, 1.11, 3.2, 2.3, 5, 0, 'A metal nut without defects')
+s.picture(NUT, 1.11, 3.2, w=2.3, alt='A metal nut without defects')
 s.text(1.11, 5.6, 2.4, .8, 'normal\nparts', size=16, align=CENTER, gap=0)
 s.line(3.5, 4.35, 4.1, 4.35, arrow=True, weight=2)
 s.text(4.2, 2.75, 5, .4, 'MEMORY BANK', size=16, bold=True)
@@ -474,7 +462,7 @@ An AUROC of 0.99, without one labelled defect and without training. You still ha
 [move on at minute 69]
 ''')
 s.pill('RUN · SECTION 4')
-for i, (name, score) in enumerate((('good', 21.1), ('bent', 37.6), ('color', 41.7), ('flip', 35.5), ('scratch', 30.7))):
+for i, (name, score) in enumerate((('good', 22.7), ('bent', 37.5), ('color', 44.4), ('flip', 36.1), ('scratch', 29.6))):
     x = 1.11 + i * 4.02
     s.text(x, 2.85, 3.7, .5, f'{name}  {score}', size=20, bold=True, align=CENTER)
 s.picture(NUTS, 1.11, 3.45, w=19.8, alt='Five metal nuts with heat maps. The bright areas match the white outlines of the true defects.')

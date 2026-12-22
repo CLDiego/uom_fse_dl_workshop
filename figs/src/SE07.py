@@ -175,7 +175,7 @@ for i, (name, words, acc) in enumerate([('ViT-Tiny', '5.5 M parameters', .933), 
     f.box(6.0, y + .38, 4.4, .5, line=BLUE, weight=1.2)
     f.box(6.0, y + .38, 4.4 * acc, .5, fill=BLUE if i else MID, line=False)
     f.text(10.55, y + .38, 1.3, f'{acc:.1%}', 16, bold=True, h=.5)
-f.text(6.0, 3.55, 5.5, 'A gap of 0.7 points, from one run: a **draw**.', 14)
+f.text(6.0, 3.55, 5.5, 'One run each. The small CNN **keeps up**.', 14)
 f.save()
 
 # ---------------------------------------------------------------- 7. frozen features
@@ -211,10 +211,10 @@ f.save()
 
 # ---------------------------------------------------------------- 9. memory bank
 f = Figure('SE07', 'memory_bank', 4.6)
-nuts = Image.open(ASSETS / 'se07_nuts.png').convert('RGB')
+nut = Image.open(ASSETS / 'se07_nut_good.png').convert('RGB')
 rng = np.random.default_rng(7)
 f.text(.5, .3, 3.2, 'NORMAL PARTS', 15, bold=True)
-f.picture(np.asarray(nuts.crop((0, 0, 300, 300))), .5, .75, 2.2)
+f.picture(np.asarray(nut), .5, .75, 2.2)
 f.text(.5, 3.05, 2.6, 'Every patch becomes one point.', 13)
 f.line(2.85, 1.85, 3.45, 1.85, arrow=True)
 f.text(3.7, .3, 5, 'MEMORY BANK', 15, bold=True)
@@ -252,8 +252,8 @@ f.save()
 f = Figure('SE07', 'dinov2_vs_resnet', 4.2)
 ax = f.axes(1.2, .3, 6.4, 3.1, 'labelled images per class', 'test accuracy [%]')
 shots = [1, 3, 5, 10, 20]
-ax.plot(shots, [85, 94, 96, 97.5, 99], color=ORANGE, linewidth=3, marker='o', markersize=8)
-ax.plot(shots, [75, 89, 93, 95, 98], color=BLUE, linewidth=3, marker='s', markersize=8)
+ax.plot(shots, [82.2, 94.4, 96.8, 98.6, 99.6], color=ORANGE, linewidth=3, marker='o', markersize=8)
+ax.plot(shots, [73.0, 88.0, 93.6, 95.6, 97.4], color=BLUE, linewidth=3, marker='s', markersize=8)
 ax.set_xscale('log')
 ax.set_xticks(shots, [str(s) for s in shots])
 ax.minorticks_off()
