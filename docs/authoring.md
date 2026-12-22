@@ -6,6 +6,7 @@ Everything participants see is generated from a few source files. Edit the sourc
 |---|---|---|
 | `solutions/SE##_SL_*.ipynb` | `python tools/build_notebooks.py SE##` | `SE##_CA_*.ipynb`, the code-along notebook |
 | `figs/src/SE##.py` | `python figs/src/SE##.py` | `figs/SE##/*.png`, the notebook diagrams |
+| `figs/src/banners.py` | `python figs/src/banners.py` | `figs/banners/SE##.png`, the banner at the top of each notebook |
 | any file in `utils/` | `python tools/set_branch.py <branch>` | `colab_files.txt`, plus all code-along notebooks |
 
 Session 0 is the pre-read that participants do at home. It follows the same rules and has no slides. Its interactive page is `website/sessions/pre-read.html`.
