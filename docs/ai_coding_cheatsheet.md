@@ -2,19 +2,29 @@
 
 *FSE Deep Learning Workshop, Session 04 — The University of Manchester*
 
-## 1. Which tool, for what (and data boundaries)
+## 1. Which tool, which data
 
-| Tool | Use it for | Data & governance notes |
+| Tool | On the University's approved list? | Good to know |
 |---|---|---|
-| **Microsoft Copilot Chat** (University account) | General coding questions, explaining errors, drafting code & tests | Enterprise Data Protection (EDP) prevents prompts being used to train external models — check for the protected shield. **Important:** EDP does *not* permit pasting ethics-restricted, personal/patient, NDA, or export-controlled data. |
-| **Microsoft 365 Copilot** | Word, Excel, Teams workflows | Paid add-on licence (not enabled by default for all PGRs/staff). |
-| **Colab AI features** | Generating & explaining notebook cells in Colab | Prompts and notebook code are sent to Google under consumer terms. |
-| **GitHub Copilot** (free via GitHub Education) | Inline completion in VS Code / JupyterLab | Typically linked to a personal GitHub account (no UoM DPA) and sends open IDE file context to GitHub; enable the **"Block suggestions matching public code"** filter. |
-| **Agentic coding assistants** (CLI/IDE) | Multi-file refactors, writing & running tests | Run on an isolated git branch, review every diff/command before approval, and keep credentials, `.env` files, and CSF3 SSH keys out of scope (watch for prompt injection in untrusted repos/files). |
+| **Microsoft 365 Copilot** | Yes | Word, Excel, Teams. Staff and PGRs have been [receiving licences since June 2026](https://www.staffnet.manchester.ac.uk/ai-hub/news/display/?id=34079), in phases |
+| **Copilot Chat** | Yes | Everyone with a University account, in the browser or Teams. Prompts do not train the model |
+| **NebulaONE** | Yes | Early adopters, by request. For building your own assistants |
+| **GitHub Copilot** | Not listed | [Free with GitHub Education](https://research-it.manchester.ac.uk/news/2025/11/11/github-tools/), on a personal account. Your prompts and code train GitHub's models **unless you opt out** |
+| **Colab's AI features** | Not listed | [Google keeps prompts and code](https://research.google.com/colaboratory/faq.html), and human reviewers may read them |
+| **Coding agents** | Not listed | Edit files and run commands: separate git branch, smallest permissions, approve each command, no credentials within reach, beware of prompt injection |
 
-**Never paste:** personal or patient data · data covered by an ethics approval · unpublished or embargoed results · industrial partner data under NDA · commercially confidential or export-controlled information · passwords, API keys, tokens, or SSH keys.
+*Checked on 22 December 2026 against the [approved tools page](https://www.staffnet.manchester.ac.uk/ai-hub/tools-and-resources/) and the pages linked above. The list changes: check it again. Questions: ai-hub@manchester.ac.uk*
 
-**UoM Guidance:** [Staff AI Hub](https://www.staffnet.manchester.ac.uk/ai-hub/guidelines/) (staff login) · [UoM Library Generative AI Guidance](https://www.library.manchester.ac.uk/using-the-library/support/generative-ai/) (PGR-accessible) · your School's PGR handbook, funder (e.g. UKRI) rules, and target journal policy.
+**May I paste this?**
+
+| What it is | Rule |
+|---|---|
+| Passwords, API keys, tokens, SSH keys | **Never**, in any tool |
+| Data under an ethics approval, a contract or NDA, or export control; personal or patient data | **Stop and ask** the Information Governance Office. An approved tool does not change what your approval or contract allows |
+| Unpublished research, and other information [classed as Restricted](https://www.staffnet.manchester.ac.uk/ai-hub/news/display/?id=34364) | **Approved tools only**. If it should not be in SharePoint or an email, do not upload it |
+| Public data, invented examples, general questions | **Any tool** |
+
+Describe your data instead of pasting it: column names, types, shapes and two invented rows.
 
 ---
 
@@ -59,9 +69,9 @@ Iterate on **errors and outputs**, not on how plausible the code looks.
 
 ---
 
-## 4. Example Thesis / Paper AI Disclosure Statement
+## 4. Example AI disclosure statement
 
-Adapt to match your School, funder (e.g. UKRI), and journal guidelines:
+The [Presentation of Theses Policy](https://documents.manchester.ac.uk/display.aspx?DocID=7420) (version 12, March 2026, section 9.1) lets you include an AI declaration. The University's [AI guidelines](https://www.staffnet.manchester.ac.uk/ai-hub/guidelines/) ask you to declare significant use and keep records. Adapt this to your School, funder and journal:
 
 > *AI-assisted coding tools (Microsoft Copilot Chat, [month/year]) were used to draft boilerplate data-loading code and unit tests. All scientific methodology, model design, experimental analysis, and verification were carried out by the author; every generated function was reviewed line-by-line and validated against automated tests and held-out data.*
 
@@ -69,11 +79,13 @@ Adapt to match your School, funder (e.g. UKRI), and journal guidelines:
 
 ## 5. Six classic bugs (all appear in Session 04)
 
-| Bug | Symptom | Fix |
+| Bug | What you see | Fix |
 |---|---|---|
-| Scaler fitted on all data | Optimistic test scores | `StandardScaler().fit(X_train)` |
-| Target shape `(N,)` with output `(N, 1)` | Loss decreases, predictions are nonsense | `df[["target"]]` or `y.reshape(-1, 1)` |
-| Missing `zero_grad()` (or placed outside loop) | Erratic, exploding updates | Call `optimizer.zero_grad()` at the start of every iteration |
-| `step()` before `backward()` | In-place modification `RuntimeError` | `loss.backward()` first, then `optimizer.step()` |
-| No `model.eval()` at prediction | Noisy, non-repeatable predictions (dropout active) | `model.eval()` + `torch.inference_mode()` |
-| Model selection on the test set | Over-optimistic reported performance | Separate validation split; use `AdamW` & touch test set once |
+| 1. Scaler fitted on all data | Nothing: the score looks normal | `StandardScaler().fit(X_train)` |
+| 2. Target shape `(N,)` with output `(N, 1)` | A warning. The model learns only the average | `df[["target"]]` or `y.reshape(-1, 1)` |
+| 3. No `zero_grad()` in the loop | Erratic training, no error | `optimizer.zero_grad()` in every step |
+| 4. `step()` before `backward()` | A `RuntimeError` in the second step if bug 3 is there too. Otherwise the model silently never learns | `loss.backward()`, then `optimizer.step()` |
+| 5. No `model.eval()` at prediction | Predictions differ at every call | `model.eval()` and `torch.inference_mode()` |
+| 6. Settings chosen on the test set | Nothing: the score looks normal, and may be too good | Choose on a validation split |
+
+**A good score does not prove that the code is right.** In our experiment, bugs 1, 5 and 6 left a test R² above 0.9.
