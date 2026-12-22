@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Glossary</title>
+<meta name="description" content="Deep learning terms in plain English, with links to the sessions of the workshop.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="pagehead" style="--c:var(--green)"><div class="in"><h1>Glossary</h1><p class="lede">The words you will hear on both days, in plain English. Each one links to the session where you use it.</p></div></section>
+<section class="spread"><div class="in full">
+  <div><p><label for="find" style="font-weight:650">Search 47 terms</label></p><input class="search" id="find" type="search" autocomplete="off" placeholder="for example: leakage" data-search="#terms > div" style="margin-top:8px"><p id="find-out" aria-live="polite" style="margin-top:8px"></p></div>
+  <dl class="terms" id="terms"><div id="activation-function"><dt>Activation function</dt><dd>A simple non-linear function after each layer, such as ReLU. Without it, many layers are no better than one. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="adamw"><dt>AdamW</dt><dd>The usual optimiser to start with. It adapts the step size of each weight and shrinks the weights a little in every step. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="attention"><dt>Attention</dt><dd>Lets every token take information from every other token, with weights that depend on the content. softmax(Q Kᵀ / √d) V. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="augmentation"><dt>Augmentation</dt><dd>Random changes to the training images, such as flips and crops. The changes must make sense for your physics. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="auroc"><dt>AUROC</dt><dd>The chance that a random faulty item scores higher than a random normal one. 0.5 is guessing, 1.0 is perfect. It needs no threshold. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="autoencoder"><dt>Autoencoder</dt><dd>A network that compresses its input and rebuilds it. If it was trained on normal data, it rebuilds unusual data badly. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="autograd"><dt>Autograd</dt><dd>The part of PyTorch that records your calculations and works out the gradients when you call backward(). <a href="sessions/pytorch.html">Session 1</a></dd></div>
+<div id="batch"><dt>Batch</dt><dd>The samples that are processed together in one step, for example 32 images. <a href="sessions/pytorch.html">Session 1</a></dd></div>
+<div id="batch-normalisation"><dt>Batch normalisation</dt><dd>Rescales the values inside a network with the mean and spread of the batch. It behaves differently in train() and eval() mode. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="convolution"><dt>Convolution</dt><dd>Slides a small set of weights over an image and adds up the products at each position. If the pattern moves in the image, the response moves with it. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="cross-entropy"><dt>Cross-entropy</dt><dd>The usual loss for classification. It is small when the correct class gets a high probability. In PyTorch it expects logits. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="data-leakage"><dt>Data leakage</dt><dd>Information from the validation or test set reaches the training. The score then looks better than it will be in practice. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="dice"><dt>Dice</dt><dd>Overlap between a predicted mask and the real one: 2 × overlap / (predicted + real). 1 is perfect. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="dropout"><dt>Dropout</dt><dd>Switches off random neurons during training, so the network does not depend on a few of them. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="early-stopping"><dt>Early stopping</dt><dd>Stop when the validation loss no longer improves, and keep the best weights. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="embedding"><dt>Embedding</dt><dd>A list of numbers that represents a word, a patch or an image. Similar things get similar numbers. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="epoch"><dt>Epoch</dt><dd>One pass through the whole training set. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="few-shot-learning"><dt>Few-shot learning</dt><dd>Learning a task from a handful of labelled examples, usually on top of a foundation model. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="fine-tuning"><dt>Fine-tuning</dt><dd>Continuing to train a pretrained network on your data, with a small learning rate. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="foundation-model"><dt>Foundation model</dt><dd>A large model trained once on a huge collection, then reused for many tasks. DINOv2 is an example for images. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="grad-cam"><dt>Grad-CAM</dt><dd>Shows which parts of an image influenced a CNN’s answer most. A useful hint, not a proof. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="gradient"><dt>Gradient</dt><dd>How the loss changes when you change a weight a little. Training follows it downhill. <a href="sessions/pytorch.html">Session 1</a></dd></div>
+<div id="gradient-clipping"><dt>Gradient clipping</dt><dd>Limits the size of the gradient, so one bad batch cannot throw the weights far away. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="iou"><dt>IoU</dt><dd>Intersection over union: overlap / area covered by either mask. Always a little stricter than Dice. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="kernel"><dt>Kernel</dt><dd>The small set of weights that a convolution slides over the image, for example 3 by 3. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="learning-rate"><dt>Learning rate</dt><dd>The size of each training step. Usually the most important setting. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="learning-rate-schedule"><dt>Learning rate schedule</dt><dd>A plan that changes the learning rate during training, for example large first and small at the end. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="logit"><dt>Logit</dt><dd>The raw score of a classifier, before sigmoid or softmax turns it into a probability. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="loss"><dt>Loss</dt><dd>One number that says how wrong the predictions are. Training makes it smaller. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="mixed-precision"><dt>Mixed precision</dt><dd>Uses 16-bit numbers for most of the work on a GPU. Training becomes faster and needs less memory. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="mlp"><dt>MLP</dt><dd>Multi-layer perceptron: linear layers with activation functions in between. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="overfitting"><dt>Overfitting</dt><dd>The model learns the training data by heart. Training loss is low, validation loss is high. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="padding"><dt>Padding</dt><dd>Extra pixels, usually zeros, around an image so that a convolution keeps its size. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="parameter"><dt>Parameter</dt><dd>A number that training adjusts, such as a weight or a bias. <a href="sessions/neural-networks.html">Session 2</a></dd></div>
+<div id="pooling"><dt>Pooling</dt><dd>Shrinks a feature map, for example by keeping the largest value in each 2 by 2 window. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="prompt-injection"><dt>Prompt injection</dt><dd>Hidden instructions in a file or a web page that try to make an AI tool do something you did not ask for. <a href="sessions/ai-coding.html">Session 4</a></dd></div>
+<div id="seed"><dt>Seed</dt><dd>The start value of a random number generator. Fix it to repeat a run, and change it to see the spread. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="skip-connection"><dt>Skip connection</dt><dd>A shortcut that carries values past some layers. In a U-Net it brings back fine detail. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="slopsquatting"><dt>Slopsquatting</dt><dd>Attackers register package names that AI assistants invent. Check a package before you install it. <a href="sessions/ai-coding.html">Session 4</a></dd></div>
+<div id="softmax"><dt>Softmax</dt><dd>Turns a list of scores into probabilities that add up to 1. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="stride"><dt>Stride</dt><dd>How many pixels a kernel moves in each step. Stride 2 halves the size. <a href="sessions/cnn.html">Session 5</a></dd></div>
+<div id="tensor"><dt>Tensor</dt><dd>An array of numbers with any number of dimensions. It can live on a GPU and record gradients. <a href="sessions/pytorch.html">Session 1</a></dd></div>
+<div id="token"><dt>Token</dt><dd>One element of a sequence, such as a part of a word or a patch of an image. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="transfer-learning"><dt>Transfer learning</dt><dd>Starting from weights that were trained on another, larger dataset. <a href="sessions/segmentation.html">Session 6</a></dd></div>
+<div id="validation-set"><dt>Validation set</dt><dd>Data that you use to choose settings and to stop training. It is not the test set. <a href="sessions/training.html">Session 3</a></dd></div>
+<div id="vision-transformer"><dt>Vision Transformer</dt><dd>Cuts an image into patches and processes them with attention, like words in a sentence. <a href="sessions/attention.html">Session 7</a></dd></div>
+<div id="weight-decay"><dt>Weight decay</dt><dd>Pulls the weights towards zero a little in every step. It reduces overfitting. <a href="sessions/training.html">Session 3</a></dd></div></dl>
+</div></section>
+</main>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/search.js"></script>
+</body>
+</html>

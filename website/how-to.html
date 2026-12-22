@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How-tos and tips</title>
+<meta name="description" content="Fix common PyTorch errors, load your own data, choose a model and train on CSF3.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="pagehead" style="--c:var(--pink)"><div class="in"><h1>How-tos and tips</h1><p class="lede">For the moment when it does not work, and for the day after the workshop, when you start with your own data.</p></div></section>
+<section class="spread" id="errors"><div class="in">
+  <div class="text"><h2>Find your error</h2><p class="lede">Type a few words from the message, or describe what you see.</p>
+  <p><label for="find" style="font-weight:650">Search the errors</label></p><input class="search" id="find" type="search" autocomplete="off" placeholder="for example: shapes, nan, memory" data-search="#errorlist > details"><p id="find-out" aria-live="polite"></p>
+  <p class="try"><b>Read the last line first</b>In a long error message, the last line says what went wrong. Then go up to the first line that is your own code.</p></div>
+  <div class="fig" id="errorlist"><details class="q"><summary><code>mat1 and mat2 shapes cannot be multiplied</code></summary><div><p>A linear layer received a different number of features than it expects. Print the shape just before that layer. In a CNN, work out the size after the last pooling layer, or use <code>nn.LazyLinear</code>.</p><div class="code"><button type="button">Copy</button><pre>print(x.shape)
+x = self.fc1(x.flatten(1))</pre></div><p>See <a href="sessions/cnn.html#size">Session 5, output sizes</a>.</p></div></details><details class="q"><summary><code>Expected all tensors to be on the same device</code></summary><div><p>The model is on the GPU and the data is on the CPU, or the other way round. Move each batch inside the loop.</p><div class="code"><button type="button">Copy</button><pre>model = model.to(device)
+for x, y in train_dl:
+    x, y = x.to(device), y.to(device)</pre></div></div></details><details class="q"><summary><code>CUDA out of memory</code></summary><div><p>Halve the batch size first. Then use mixed precision, smaller images or a smaller model. For validation, use <code>torch.inference_mode()</code>, which stores no graph. After the error, restart the runtime, because old tensors can stay in memory.</p></div></details><details class="q"><summary><code>expected scalar type Float but found Double</code></summary><div><p>NumPy uses 64-bit numbers by default and PyTorch layers use 32-bit numbers.</p><div class="code"><button type="button">Copy</button><pre>x = torch.tensor(array, dtype=torch.float32)</pre></div></div></details><details class="q"><summary><code>expected scalar type Long but found Float</code></summary><div><p><code>nn.CrossEntropyLoss</code> wants the class numbers as integers.</p><div class="code"><button type="button">Copy</button><pre>loss = loss_fn(logits, labels.long())</pre></div></div></details><details class="q"><summary><code>Using a target size that is different to the input size</code></summary><div><p>This is only a warning, but it is serious. A prediction of shape <code>(N, 1)</code> and a target of shape <code>(N,)</code> are compared as an N by N table. The model learns only the average.</p><div class="code"><button type="button">Copy</button><pre>assert pred.shape == target.shape</pre></div><p>See <a href="sessions/ai-coding.html">Session 4, bug 2</a>.</p></div></details><details class="q"><summary><code>Trying to backward through the graph a second time</code></summary><div><p>You called <code>backward()</code> twice on one forward pass. Run the forward pass again in each step. If you add up the loss for a plot, add <code>loss.item()</code>, not <code>loss</code>.</p></div></details><details class="q"><summary><code>element 0 of tensors does not require grad</code></summary><div><p>The loss is not connected to any trainable weight. Look for <code>.detach()</code>, <code>.numpy()</code> or <code>inference_mode()</code> in the forward pass, or for layers that are all frozen.</p></div></details><details class="q"><summary><code>Expected 4D input</code>, or 3D and 4D in one message</summary><div><p>Layers for images expect <code>(batch, channels, height, width)</code>. A single image has no batch dimension.</p><div class="code"><button type="button">Copy</button><pre>model(image.unsqueeze(0))</pre></div></div></details><details class="q"><summary><code>Can't call numpy() on Tensor that requires grad</code></summary><div><p>Detach it from the graph and move it to the CPU first.</p><div class="code"><button type="button">Copy</button><pre>array = y.detach().cpu().numpy()</pre></div></div></details><details class="q"><summary>The loss is <code>nan</code></summary><div><p>Try a learning rate ten times smaller. Then check the data for missing values and the inputs for very large numbers. Clip the gradients. If you use float16, switch to bfloat16 where the GPU supports it.</p><div class="code"><button type="button">Copy</button><pre>assert torch.isfinite(x).all()
+nn.utils.clip_grad_norm_(model.parameters(), 1.0)</pre></div></div></details><details class="q"><summary>The loss does not go down</summary><div><p>Try to learn a single batch by heart. If the loss does not get close to zero in a few hundred steps, the bug is in the model, the labels or the loop. If it does, change the learning rate by factors of ten.</p><div class="code"><button type="button">Copy</button><pre>x, y = next(iter(train_dl))
+for step in range(300):
+    optimizer.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()
+    optimizer.step()
+print(loss.item())</pre></div></div></details><details class="q"><summary>Training is good, validation is poor</summary><div><p>The model has overfitted. Use more data or augmentation, a smaller model, weight decay or early stopping. See <a href="sessions/training.html">Session 3</a>.</p></div></details><details class="q"><summary>Validation is better than training</summary><div><p>This can be normal: dropout and augmentation make the training examples harder. Also check for near-copies between the sets. See <a href="sessions/cnn.html#honest">Session 5, near-copies</a>.</p></div></details><details class="q"><summary>Predictions change every time I run the model</summary><div><p>Dropout or batch normalisation is still in training mode.</p><div class="code"><button type="button">Copy</button><pre>model.eval()
+with torch.inference_mode():
+    pred = model(x)</pre></div></div></details><details class="q"><summary>Colab says that no GPU is available</summary><div><p>Choose <b>Runtime</b>, <b>Change runtime type</b>, then a GPU, and run the notebook from the top. If you have used up the free allowance, wait or continue on the CPU. The catch-up cells mean that you can still follow.</p></div></details><details class="q"><summary>Colab lost my variables, or says <code>NameError</code></summary><div><p>The runtime restarted. Run the setup cell again, then <b>Runtime</b>, <b>Run before</b> to run every cell above the current one.</p></div></details><details class="q"><summary><code>No module named utils</code></summary><div><p>The first cell of the notebook has not run yet. It downloads the workshop helper files.</p></div></details></div>
+</div></section>
+
+<section class="spread" id="tips"><div class="in full">
+  <div class="text"><h2>Eight habits that save weeks</h2></div>
+  <div class="fig"><ol class="howto" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px"><li><div><h3>Check the shape before you train</h3><p>Print the shape of one batch and of one prediction. Most errors are shape errors.</p></div></li><li><div><h3>Start with a small problem</h3><p>Train for two epochs on a hundred examples. Find the bugs in seconds, not hours.</p></div></li><li><div><h3>Change one thing at a time</h3><p>Otherwise you cannot tell which change helped. Write down what you changed.</p></div></li><li><div><h3>Always have a baseline</h3><p>Compare with the mean, a linear model or boosted trees, on the same split.</p></div></li><li><div><h3>Tune the learning rate first</h3><p>It matters more than anything else. Try 1e-2, 1e-3 and 1e-4.</p></div></li><li><div><h3>Look at your worst mistakes</h3><p>Sort the validation examples by loss and look at the top twenty. You will often find wrong labels.</p></div></li><li><div><h3>Repeat with other seeds</h3><p>One run is an anecdote. Report the mean and the spread of three to five runs.</p></div></li><li><div><h3>Keep the test set closed</h3><p>Use it once, at the end. Make every choice on the validation set.</p></div></li></ol></div>
+</div></section>
+
+<section class="spread" id="own-data"><div class="in">
+  <div class="text"><h2>Use your own data</h2><p class="lede">A dataset only has to answer two questions: how many samples are there, and what is sample number i?</p><p>Once it does, the training loop from the workshop works without changes.</p><p class="warn"><b>Load inside getitem</b>Keep only the file names in memory. If you load ten thousand images in the first function, you will run out of memory.</p></div>
+  <div class="fig"><div class="code"><button type="button">Copy</button><pre>from pathlib import Path
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, Dataset
+
+class Spectra(Dataset):
+    def __init__(self, files, labels, mean, std):
+        self.files, self.labels = files, labels
+        self.mean, self.std = mean, std      # from the training files only
+
+    def __len__(self):
+        return len(self.files)
+
+    def __getitem__(self, i):
+        x = np.load(self.files[i]).astype("float32")
+        x = (torch.from_numpy(x) - self.mean) / self.std
+        return x, torch.tensor(self.labels[i])
+
+train_dl = DataLoader(train_data, batch_size=32, shuffle=True)
+x, y = next(iter(train_dl))
+print(x.shape, x.dtype, y.shape, y.dtype)</pre></div><h3 style="margin-top:28px">For images in folders</h3><p>Use one folder for each class, and you do not need your own class.</p><div class="code"><button type="button">Copy</button><pre>from torchvision.datasets import ImageFolder
+train_data = ImageFolder("data/train", transform=train_tf)</pre></div></div>
+</div></section>
+
+<section class="spread" id="choose"><div class="in flip">
+  <div class="text"><h2>Choose a first model</h2><p class="lede">Deep learning is not always the best choice. Start with the simplest model that you can defend in a viva.</p><p>The limits are rules of thumb. Your baseline decides.</p></div>
+  <div class="fig"><div class="scroll"><table><thead><tr><th>Your data</th><th>Try first</th><th>Move on when</th><th>Session</th></tr></thead><tbody><tr><td><b>Table, under 10,000 rows</b></td><td>Linear model, boosted trees</td><td>You need gradients of the model, or want to combine the table with images</td><td><a href="sessions/neural-networks.html">2</a></td></tr><tr><td><b>Signal or spectrum</b></td><td>Frequency features and boosted trees</td><td>The raw pattern holds more than your features do</td><td><a href="sessions/pytorch.html">1</a></td></tr><tr><td><b>Images, under 50 labels per class</b></td><td>Frozen DINOv2 and a linear classifier</td><td>You have 100 labels or more per class</td><td><a href="sessions/attention.html">7</a></td></tr><tr><td><b>Images, 100 to 5,000 labels</b></td><td>Pretrained ResNet, fine-tuned</td><td>You have more than 5,000 labels, then try a Vision Transformer</td><td><a href="sessions/cnn.html">5</a></td></tr><tr><td><b>Masks for each pixel</b></td><td>U-Net with a pretrained encoder</td><td>You have many large images, then compare a transformer</td><td><a href="sessions/segmentation.html">6</a></td></tr><tr><td><b>Only normal samples</b></td><td>Memory bank, or an autoencoder</td><td>You have collected enough labelled faults</td><td><a href="sessions/attention.html">7</a></td></tr></tbody></table></div></div>
+</div></section>
+
+<section class="spread" id="checklist"><div class="in">
+  <div class="text"><h2>Ten steps to a result you can publish</h2><p class="lede">Tick the steps as you go. This page remembers them in your browser.</p><p><button type="button" class="btn" id="untick">Clear all ticks</button></p></div>
+  <div class="fig"><div class="checks" id="steps10"><label><input type="checkbox"><span>Inspect the raw data: units, missing values, codes such as −999, duplicates and class balance.</span></label><label><input type="checkbox"><span>Decide what an independent sample is: a patient, a specimen, a recording. Split by that, before anything else.</span></label><label><input type="checkbox"><span>Fit scalers, PCA and thresholds on the training set only.</span></label><label><input type="checkbox"><span>Build a fast classical baseline on the same split.</span></label><label><input type="checkbox"><span>Check that your network can learn one batch by heart.</span></label><label><input type="checkbox"><span>Train with sensible defaults: AdamW, a learning rate schedule, gradient clipping and checkpoints.</span></label><label><input type="checkbox"><span>Choose settings on the validation set. Use the test set once.</span></label><label><input type="checkbox"><span>Repeat with three to five seeds. Report the mean, the spread and the errors for each class.</span></label><label><input type="checkbox"><span>Save the weights, the scaling values, the settings, the package versions and the git commit.</span></label><label><input type="checkbox"><span>Check data governance and licences. Declare the use of AI tools as your School and journal ask.</span></label></div></div>
+</div></section>
+
+<section class="spread" id="csf3"><div class="in flip">
+  <div class="text"><h2>Train on the University’s GPUs</h2><p class="lede">For long runs, or data that must not go to Google, use the Computational Shared Facility, CSF3.</p><p>Move your notebook into a script, <code>train.py</code>. Save figures to files, and take settings such as the seed from the command line.</p><p class="warn"><b>Never train on the login node</b>Everyone shares it. Submit a job, and the scheduler finds you a GPU.</p></div>
+  <div class="fig"><div class="code"><button type="button">Copy</button><pre>#!/bin/bash --login
+#SBATCH --job-name=my-training
+#SBATCH --partition=gpuA          # see the CSF3 pages for current names
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=32G
+#SBATCH --time=02:00:00           # start short
+#SBATCH --output=%x_%j.out
+
+source "$HOME/envs/dl-workshop/bin/activate"
+nvidia-smi
+python train.py --data-dir "$HOME/scratch/my_dataset" --seed 42</pre></div><h3 style="margin-top:28px">Submit it and watch</h3><div class="code"><button type="button">Copy</button><pre>sbatch run_train.sh
+squeue -u $USER
+tail -f my-training_*.out</pre></div><p>You need an account first. Read the <a href="https://github.com/CLDiego/uom_fse_dl_workshop/blob/dev-v2/docs/csf3_quickstart.md">quickstart from the workshop</a> and the <a href="https://ri.itservices.manchester.ac.uk/csf3/software/applications/pytorch/">CSF3 pages about PyTorch</a>.</p></div>
+</div></section>
+
+<section class="spread" id="more"><div class="in">
+  <div class="text"><h2>Keep learning</h2><p class="lede">Good places to go after the workshop.</p></div>
+  <div class="fig"><ul class="reading">
+<li><a href="https://github.com/CLDiego/uom_fse_dl_workshop/blob/dev-v2/docs/ai_coding_cheatsheet.md">AI coding cheat sheet</a>: approved tools, prompts and checks</li>
+<li><a href="https://github.com/CLDiego/uom_fse_dl_workshop/blob/dev-v2/docs/project_checklist_and_glossary.md">Project checklist</a>: a handout to print</li>
+<li><a href="https://pytorch.org/tutorials/">PyTorch tutorials</a>: official, with notebooks</li>
+<li><a href="https://d2l.ai/">Dive into Deep Learning</a>: a free textbook with PyTorch code</li>
+<li><a href="https://course.fast.ai/">Practical Deep Learning for Coders</a>: a free course</li>
+<li><a href="https://poloclub.github.io/cnn-explainer/">CNN Explainer</a>: look inside a CNN</li>
+<li><a href="https://huggingface.co/docs/timm">timm</a>: many pretrained image models</li></ul></div>
+</div></section>
+</main>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/search.js"></script>
+</body>
+</html>

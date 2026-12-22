@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNNs for engineering images</title>
+<meta name="description" content="Session 5 of the Deep Learning Workshop: convolutions, output sizes, parameter counts and honest splits, with interactive figures.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="5">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>CNNs for engineering images</h1>
+    <p class="lede">Surface defects, micrographs, satellite tiles, cells: many research questions come down to looking at pictures. You write a network that recognises six defects on hot-rolled steel.</p>
+    <p class="sec">Monday 22 February, 12:10 to 13:25. You need Sessions 1 to 3.</p>
+  </div>
+  <div class="num ink"><span>Session</span><b>5</b><span>1,800 images, six defects</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="convolve"><div class="in full">
+  <div class="text"><h2>A convolution slides a small pattern over the image</h2>
+  <p class="lede">At every position it multiplies nine pixels by nine weights and adds the products. Draw on the image, and see what each kernel responds to.</p></div>
+  <figure class="fig">
+    <div class="bar">
+      <fieldset class="seg" id="kernel"><legend>Kernel</legend><button type="button" data-v="sx" aria-pressed="true">Vertical edges</button><button type="button" data-v="sy" aria-pressed="false">Horizontal edges</button><button type="button" data-v="blur" aria-pressed="false">Blur</button><button type="button" data-v="sharp" aria-pressed="false">Sharpen</button></fieldset>
+      <fieldset class="seg" id="preset"><legend>Image</legend><button type="button" data-v="v" aria-pressed="true">Upright scratch</button><button type="button" data-v="h" aria-pressed="false">Level scratch</button><button type="button" data-v="blob" aria-pressed="false">Spot</button><button type="button" data-v="none" aria-pressed="false">Empty</button></fieldset>
+    </div>
+    <div class="two" style="grid-template-columns:minmax(0,1fr) minmax(0,.62fr) minmax(0,1fr);align-items:center" id="convrow">
+      <div><div class="gridhead"><span>Image, 16 by 16. Draw here</span></div><svg id="cin" class="plot" role="img" aria-label="Input image of 16 by 16 pixels"></svg></div>
+      <div><div class="gridhead"><span>Pixel × weight</span></div><svg id="cmath" class="plot" role="img" aria-label="The nine products at the selected position"></svg><p class="eq" id="csum" style="text-align:center" aria-live="polite"></p></div>
+      <div><div class="gridhead"><span>Output, 14 by 14. Point here</span></div><svg id="cout" class="plot" role="img" aria-label="Output of the convolution"></svg></div>
+    </div>
+    <figcaption>Pixels run from 0 (dark) to 1 (bright). In the output, violet is positive and red is negative. Engineers designed kernels like these by hand. A CNN learns its kernels from data.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="size"><div class="in">
+  <div class="text">
+    <h2>Work out the size before you build</h2>
+    <p class="lede">Kernel size, padding and stride decide how large the output is.</p>
+    <p class="eq">out = (W − K + 2P) // S + 1</p>
+    <p>A 3 by 3 kernel with padding 1 keeps the size. Stride 2 halves it. <code>nn.MaxPool2d(2)</code> also halves it, and keeps the strongest response in each 2 by 2 window.</p>
+    <p class="warn"><b>mat1 and mat2 shapes cannot be multiplied</b>In a CNN this almost always means that the first <code>nn.Linear</code> expects another image size. Use this formula, or print the shape after each layer.</p>
+  </div>
+  <figure class="fig">
+    <div class="bar"><label class="sl" for="sw"><span>Width W <output id="sw-out"></output></span><input type="range" id="sw" min="5" max="16" value="8"></label><label class="sl" for="sk"><span>Kernel K <output id="sk-out"></output></span><input type="range" id="sk" min="1" max="5" value="3"></label></div>
+    <div class="bar"><label class="sl" for="sp"><span>Padding P <output id="sp-out"></output></span><input type="range" id="sp" min="0" max="2" value="1"></label><label class="sl" for="ss"><span>Stride S <output id="ss-out"></output></span><input type="range" id="ss" min="1" max="3" value="1"></label></div>
+    <svg class="plot" id="slide" role="img" aria-label="Every position of the kernel along one row of pixels"></svg>
+    <div class="stats" aria-live="polite"><div><b id="osize"></b><span>values in the output row</span></div><div><b id="unused"></b><span>input positions at the end that the kernel never reaches</span></div></div>
+    <div class="code" style="margin-top:18px"><button type="button">Copy</button><pre id="convcode"><span></span></pre></div>
+    <figcaption>One row of the image. Each violet bar is one position of the kernel and gives one output value. Dotted cells are padding.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="params"><div class="in flip">
+  <div class="text">
+    <h2>Share the weights, and the network shrinks</h2>
+    <p class="lede">A dense layer needs one weight for each pixel and each output. A convolution uses the same nine weights at every position.</p>
+    <p>MobileNet goes further. It looks for patterns in each channel separately, then mixes the channels with a 1 by 1 convolution.</p>
+    <p class="eq">share = 1 / C<sub>out</sub> + 1 / K²</p>
+    <p>In the first CNN of the notebook, 524,288 of the 526,998 parameters sit in one dense layer. The MobileNet replaces that layer with global average pooling, and needs about 135,000 in total.</p>
+  </div>
+  <figure class="fig">
+    <div class="bar"><fieldset class="seg" id="cinput"><legend>Channels in</legend><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="32" aria-pressed="false">32</button><button type="button" data-v="128" aria-pressed="true">128</button></fieldset>
+    <fieldset class="seg" id="coutput"><legend>Channels out</legend><button type="button" data-v="16" aria-pressed="false">16</button><button type="button" data-v="64" aria-pressed="false">64</button><button type="button" data-v="256" aria-pressed="true">256</button></fieldset></div>
+    <div class="hbars" id="pbars"></div>
+    <div class="stats" aria-live="polite"><div><b id="pshare"></b><span>times fewer weights with the depthwise-separable block</span></div></div>
+    <figcaption>Weights of one layer with a 3 by 3 kernel, without biases.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="walk"><div class="in">
+  <div class="text">
+    <h2>Follow the shape through the network</h2>
+    <p class="lede">Each stage finds patterns, adds a ReLU and halves the size. Then two linear layers turn the features into six scores.</p>
+    <p><code>nn.CrossEntropyLoss</code> contains the softmax, so the network ends with raw scores, called logits. Do not add a softmax yourself.</p>
+    <div class="code"><button type="button">Copy</button><pre>h = next(iter(train_dl))[0]
+for layer in cnn:
+    h = layer(h)
+    print(type(layer).__name__, tuple(h.shape))</pre></div>
+  </div>
+  <figure class="fig"><div class="scroll"><table id="walktable"><thead><tr><th>Layer</th><th>Output shape</th><th class="num-col">Parameters</th></tr></thead><tbody></tbody></table></div>
+  <figcaption>The first CNN of the notebook, for one batch of 32 grey images of 128 by 128 pixels.</figcaption></figure>
+</div></section>
+
+<section class="spread" id="honest"><div class="in flip">
+  <div class="text">
+    <h2>100%? Look for near-copies</h2>
+    <p class="lede">Many of these images are overlapping crops of the same piece of steel. Leaving out scratches, more than one in five test images overlaps a training image.</p>
+    <p>The network can then recognise the piece of steel instead of the defect. Tiles of one micrograph, frames of one video and scans of one patient have the same problem.</p>
+    <p class="try"><b>Did it matter here?</b>We trained again on splits that keep neighbouring images together. The MobileNet reached 98.5%, 98.5% and 99.3%. The leak changed little, and you only know that after you check.</p>
+    <div class="code"><button type="button">Copy</button><pre>from sklearn.model_selection import StratifiedGroupKFold
+
+folds = StratifiedGroupKFold(n_splits=5)
+train, test = next(folds.split(files, labels, groups=specimen))</pre></div>
+  </div>
+  <figure class="fig">
+    <div class="bar"><fieldset class="seg" id="tiles"><legend>Split by</legend><button type="button" data-v="tile" aria-pressed="true">Tile</button><button type="button" data-v="specimen" aria-pressed="false">Specimen</button></fieldset></div>
+    <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--red)"></i>Test</span></div>
+    <svg class="plot" id="spec5" role="img" aria-label="Tiles of ten specimens, coloured by training or test set"></svg>
+    <div class="stats" aria-live="polite"><div><b id="both"></b><span>of 10 specimens appear in both sets</span></div></div>
+    <figcaption>An example with ten specimens and nine tiles from each.</figcaption>
+  </figure>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/session5.js"></script>
+</body>
+</html>
