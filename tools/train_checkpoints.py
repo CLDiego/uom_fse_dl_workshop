@@ -10,12 +10,12 @@ weights match what people see live. Run on a GPU
     python tools/train_checkpoints.py                      # train everything except ISIC
     python tools/train_checkpoints.py --only SE05_mobilenet SE06_unet_cracks
     python tools/train_checkpoints.py --include-isic       # also ISIC 2016 (about 1 GB download)
-    python tools/train_checkpoints.py --upload             # train, then upload to the v2-checkpoints release
+    python tools/train_checkpoints.py --upload             # train, then push to the weights branch
     python tools/train_checkpoints.py --fast               # 1-epoch smoke test on a small subset
 
-``--upload`` needs the GitHub CLI (``gh``) logged in with write access to the
-repository. It creates the pre-release ``v2-checkpoints`` if it does not exist
-and replaces assets with the same name. The download URLs are listed in
+``--upload`` needs git with write access to the repository. It pushes the files to
+the ``weights`` branch, which holds only trained weights, and replaces files with
+the same name. GitHub refuses files over 100 MB. The download URLs are listed in
 ``utils/checkpoints.json``.
 """
 
@@ -23,8 +23,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,7 +42,7 @@ from utils.data import (SEGMENTATION_DATASETS, SegmentationFolder, get_segmentat
 from utils.ml import DiceBCELoss, dice_score, iou_score, train_model  # noqa: E402
 from utils.models import MobileNetV1, ResNetUNet, UNet, resnet18_classifier  # noqa: E402
 
-RELEASE = 'v2-checkpoints'
+WEIGHTS_BRANCH = 'weights'
 
 
 def _subset(ds, fast, n=48):
@@ -137,12 +139,24 @@ def train_segmentation(key, args, device):
     return model, _seg_scores(model, test_dl, device)
 
 
-def upload(files):
-    if subprocess.run(['gh', 'release', 'view', RELEASE], capture_output=True).returncode != 0:
-        subprocess.run(['gh', 'release', 'create', RELEASE, '--prerelease', '--title', 'Workshop v2 catch-up checkpoints',
-                        '--notes', 'Pre-trained weights loaded by utils.catch_up() in the SE05/SE06 notebooks.'],
-                       check=True)
-    subprocess.run(['gh', 'release', 'upload', RELEASE, *map(str, files), '--clobber'], check=True)
+def upload(files, remote=None):
+    """Push the files to the weights branch, through a temporary clone of that branch."""
+    def git(*args, cwd=ROOT):
+        return subprocess.run(['git', *map(str, args)], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+    remote = remote or git('remote', 'get-url', 'origin')
+    with tempfile.TemporaryDirectory() as tmp:
+        git('clone', '--depth', 1, '--single-branch', '--branch', WEIGHTS_BRANCH, remote, tmp)
+        for file in files:
+            shutil.copy(file, tmp)
+        git('add', '--all', cwd=tmp)
+        if not git('status', '--porcelain', cwd=tmp):
+            return print('The published weights are already the same')
+        for key in ('user.name', 'user.email'):
+            git('config', key, git('config', key), cwd=tmp)
+        git('commit', '-m', 'Update ' + ', '.join(Path(f).name for f in files), cwd=tmp)
+        git('push', 'origin', WEIGHTS_BRANCH, cwd=tmp)
+    print(f'Pushed {len(files)} file(s) to the {WEIGHTS_BRANCH} branch')
 
 
 def main(argv=None) -> int:
@@ -154,7 +168,7 @@ def main(argv=None) -> int:
     parser.add_argument('--out', type=Path, default=ROOT / 'checkpoints', help='Output folder')
     parser.add_argument('--data', type=Path, default=ROOT / 'datasets', help='Dataset download folder')
     parser.add_argument('--fast', action='store_true', help='1 epoch on a small subset (smoke test)')
-    parser.add_argument('--upload', action='store_true', help='Upload to the GitHub release afterwards')
+    parser.add_argument('--upload', action='store_true', help='Push to the weights branch afterwards')
     parser.add_argument('--verbose', action='store_true', help='Show progress bars')
     args = parser.parse_args(argv)
 
@@ -173,7 +187,6 @@ def main(argv=None) -> int:
 
     if args.upload and not args.fast:
         upload(written)
-        print(f'Uploaded {len(written)} checkpoint(s) to the {RELEASE} release')
     return 0
 
 

@@ -1,6 +1,8 @@
 """Tests for the Day 2 helpers: NEU preparation, segmentation data, models, losses and catch-up."""
 
+import importlib.util
 import json
+import subprocess
 
 import numpy as np
 import pytest
@@ -113,3 +115,31 @@ def test_resnet_unet_freezes_encoder_bn_stats():
     model.train()
     _ = model(torch.randn(2, 3, 64, 64) + 5.0)
     assert torch.allclose(before, bn.running_mean), 'Frozen encoder BatchNorm running stats should not drift'
+
+
+def test_upload_adds_files_to_the_weights_branch(tmp_path):
+    spec = importlib.util.spec_from_file_location('train_checkpoints', utils.find_project_root() / 'tools' / 'train_checkpoints.py')
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    remote, work = tmp_path / 'remote', tmp_path / 'work'
+
+    def git(*args, cwd=work):
+        return subprocess.run(['git', '-c', 'user.name=t', '-c', 'user.email=t@t', *args], cwd=cwd, check=True,
+                              capture_output=True, text=True).stdout
+
+    work.mkdir()
+    git('init', '--bare', str(remote))
+    git('init', '-b', 'weights')
+    (work / 'old.pt').write_text('old')
+    git('add', '.')
+    git('commit', '-m', 'first')
+    git('push', str(remote), 'weights')
+
+    (tmp_path / 'new.pt').write_text('new')
+    env = {'GIT_CONFIG_COUNT': '2', 'GIT_CONFIG_KEY_0': 'user.name', 'GIT_CONFIG_VALUE_0': 't',
+           'GIT_CONFIG_KEY_1': 'user.email', 'GIT_CONFIG_VALUE_1': 't@t'}
+    with pytest.MonkeyPatch.context() as patch:
+        for key, value in env.items():
+            patch.setenv(key, value)
+        tool.upload([tmp_path / 'new.pt'], remote=remote.as_uri())
+    assert git('ls-tree', '--name-only', 'weights', cwd=remote).split() == ['new.pt', 'old.pt']
