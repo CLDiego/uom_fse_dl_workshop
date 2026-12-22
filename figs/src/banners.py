@@ -1,4 +1,4 @@
-"""The banner at the top of every notebook. Run this file to rebuild figs/banners/SE##.png.
+"""The banners of the notebooks and the README. Run this file to rebuild figs/banners/*.png.
 
     python figs/src/banners.py            # all banners
     python figs/src/banners.py SE03       # one banner
@@ -148,33 +148,43 @@ def attention(f):
                  for t in (k / 40 for k in range(41))], colour=GOLD[0], weight=weight)
 
 
+def pyramid(f):
+    """README: seven levels, one for each session, with a path to the top."""
+    s = Scene(f, 8.93, 1.17, .215)
+    for level in range(7):
+        n = 7 - level
+        gold = [(n - 1, n // 2)] if level < 6 else [(0, 0)]
+        s.tiles(n, n, z=level * .95 - 1.6, x=level / 2, y=level / 2, gold=gold, dz=.8)
+
+
 BANNERS = {
-    'SE00': ('BEFORE THE WORKSHOP', array),
-    'SE01': ('PYTORCH THROUGH REAL DATA', tensors),
-    'SE02': ('NEURAL NETWORKS ON\nAIRFOIL NOISE', network),
-    'SE03': ('THE MODERN TRAINING LOOP', landscape),
-    'SE04': ('AI-ASSISTED CODING\nFOR RESEARCH', code),
-    'SE05': ('CNNs FOR ENGINEERING IMAGES', convolution),
-    'SE06': ('TRANSFER LEARNING FOR\nSEGMENTATION', unet),
-    'SE07': ('ATTENTION AND\nFOUNDATION MODELS', attention),
+    'workshop': ('DEEP LEARNING', 'WITH PYTORCH\nHANDS-ON WORKSHOP', pyramid),
+    'SE00': ('SESSION // 00', 'BEFORE THE WORKSHOP', array),
+    'SE01': ('SESSION // 01', 'PYTORCH THROUGH REAL DATA', tensors),
+    'SE02': ('SESSION // 02', 'NEURAL NETWORKS ON\nAIRFOIL NOISE', network),
+    'SE03': ('SESSION // 03', 'THE MODERN TRAINING LOOP', landscape),
+    'SE04': ('SESSION // 04', 'AI-ASSISTED CODING\nFOR RESEARCH', code),
+    'SE05': ('SESSION // 05', 'CNNs FOR ENGINEERING IMAGES', convolution),
+    'SE06': ('SESSION // 06', 'TRANSFER LEARNING FOR\nSEGMENTATION', unet),
+    'SE07': ('SESSION // 07', 'ATTENTION AND\nFOUNDATION MODELS', attention),
 }
 
 
-def banner(session: str) -> Path:
-    title, draw = BANNERS[session]
-    f = Figure(session, 'banner', 3.34)
+def banner(name: str) -> Path:
+    head, title, draw = BANNERS[name]
+    f = Figure(name, 'banner', 3.34)
     f.box(0, 0, 7.22, 3.34, fill=BLUE, line=False)
     f.box(7.22, 0, 4.78, 3.34, fill=DARK, line=False)
     for panel in f.ax.patches:
         panel.set_zorder(2)                                       # below the lines that run behind the blocks
     f.line(.52, .465, 10.5, .465, colour=GREY, weight=1.2)
-    f.text(.52, .52, 6.6, f'SESSION // {session[2:]}', 46, colour=GREY)
+    f.text(.52, .52, 6.6, head, 46, colour=GREY)
     f.text(.54, 1.32, 6.6, title, 26, colour=GREY, gap=0)
     f.text(.58, 2.42, 6, 'FACULTY OF\nSCIENCE AND ENGINEERING', 17, colour=GREY, gap=.2)
     draw(f)
     f.picture(Path(__file__).with_name('uom_logo.png'), 10.3, 2.55, 1.4)
     f.ax.images[-1].set_zorder(6)
-    return f.save(ROOT / 'figs' / 'banners' / f'{session}.png')
+    return f.save(ROOT / 'figs' / 'banners' / f'{name}.png')
 
 
 if __name__ == '__main__':
