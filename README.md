@@ -186,9 +186,8 @@ uom_fse_dl_workshop/
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
 ├── docs/                         # handouts and the authoring guide
 ├── figs/                         # figures and banners; src/SE##.py draws the diagrams in figs/SE##/
-├── slides/                       # session slides (SE01–SE07, .pptx with speaker notes)
-│   ├── template.pptx             # layouts, colours and fonts
-│   └── src/SE##.py               # slide content; run a file to rebuild its deck
+├── website/                      # workshop website; slides/SE##.pdf are the slides for participants
+├── slides/src/assets/            # images and results shared by the slides and the diagrams
 ├── training_data/                # small bundled datasets
 ├── tools/                        # notebook, slide, branch and checkpoint scripts
 ├── tests/                        # tests for the helper package and notebooks
@@ -196,12 +195,12 @@ uom_fse_dl_workshop/
     ├── data/   ml/   plotting/   models.py   ai_coding.py
 ```
 
-To change notebooks, diagrams or slides, start with the [authoring guide](docs/authoring.md). Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
+To change notebooks or diagrams, start with the [authoring guide](docs/authoring.md). Notebooks marked `code_along` in their metadata follow one standard: *Type* cells (3 to 8 lines, written live), *Run* cells
 (15 lines at most) and *Take-home* cells (after the session). Edit the solution notebook, then run
-`python tools/build_notebooks.py` and `python slides/src/SE##.py`. Code on the slides is read from the notebook, and the tests
-fail if the two disagree. Building slides needs `pip install python-pptx pygments`.
+`python tools/build_notebooks.py`.
 
-Slides are in `slides/` as PowerPoint files with speaker notes; export PDFs from PowerPoint so the deck fonts are used.
+The slides are PDF files: [1](website/slides/SE01.pdf), [2](website/slides/SE02.pdf), [3](website/slides/SE03.pdf),
+[4](website/slides/SE04.pdf), [5](website/slides/SE05.pdf), [6](website/slides/SE06.pdf) and [7](website/slides/SE07.pdf).
 
 ---
 

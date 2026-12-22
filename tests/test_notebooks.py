@@ -251,21 +251,13 @@ def test_notebooks_preserve_math_depth_and_modern_apis():
         assert 'ToTensor(' not in code, f'{sl_path.name} should use torchvision.transforms.v2 instead of ToTensor()'
 
 
-def test_slide_decks_hygiene():
-    pptx = pytest.importorskip('pptx')
-    decks = sorted((ROOT / 'slides').glob('SE*.pptx'))
-    assert len(decks) == 7
-    for deck in decks:
-        prs = pptx.Presentation(deck)
-        assert 16 <= len(prs.slides) <= 28, f'{deck.name} has {len(prs.slides)} slides (target 16-28)'
-        for idx, slide in enumerate(prs.slides, 1):
-            assert slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip(), (
-                f'{deck.name} slide {idx} is missing speaker notes'
-            )
-            full_text = '\n'.join(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame)
-            assert '2027' not in full_text, f'{deck.name} slide {idx} still has stale 2027 footer'
-            assert 'CREATINGTENSORS' not in full_text, f'{deck.name} slide {idx} still has CREATINGTENSORS typo'
-            assert 'torch.eig(' not in full_text, f'{deck.name} slide {idx} still references removed torch.eig()'
+
+def test_participants_get_pdf_slides_without_notes():
+    """The PowerPoint files hold the speaker notes and belong on the presenter branch (see docs/authoring.md)."""
+    pdfs = sorted((ROOT / 'website' / 'slides').glob('SE*.pdf'))
+    assert [p.stem for p in pdfs] == [f'SE0{i}' for i in range(1, 8)]
+    for pdf in pdfs:
+        assert b'/Subtype/Text' not in pdf.read_bytes(), f'{pdf.name} contains comments: export it without notes'
 
 
 def test_notebook_diagrams_are_markdown_images_with_alt_text():
@@ -290,25 +282,6 @@ def test_figure_toolkit(tmp_path):
         f.text(0, 0, 5, 'too small', 8)
     assert f.save(tmp_path / 'demo.png').stat().st_size > 1000
 
-
-def test_slide_code_matches_the_notebooks():
-    """Code panels built with tools/deck.py must show the code of the solution notebook."""
-    pptx = pytest.importorskip('pptx')
-    panels = 0
-    for deck in sorted((ROOT / 'slides').glob('SE*.pptx')):
-        for idx, slide in enumerate(pptx.Presentation(deck).slides, 1):
-            for shape in slide.shapes:
-                parts = shape.name.split()
-                if len(parts) != 3 or parts[0] != 'code':
-                    continue
-                panels += 1
-                nb = json.loads(next((ROOT / 'solutions').glob(f'{parts[1]}_SL_*.ipynb')).read_text(encoding='utf-8'))
-                cell = next(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code'
-                            and ''.join(c['source']).startswith(f'# Exercise {parts[2]} '))
-                for line in shape.text_frame.text.split('\n'):
-                    assert line.strip() in cell, (f'{deck.name} slide {idx} shows code that is not in the notebook: {line!r}. '
-                                                  f'Run python slides/src/{deck.stem}.py')
-    assert panels >= 6
 
 
 def test_no_broken_markdown_tables():

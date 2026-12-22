@@ -1,4 +1,4 @@
-# Authoring guide: notebooks, diagrams and slides
+# Authoring guide: notebooks and diagrams
 
 Everything participants see is generated from a few source files. Edit the source, then run the build command.
 
@@ -6,10 +6,9 @@ Everything participants see is generated from a few source files. Edit the sourc
 |---|---|---|
 | `solutions/SE##_SL_*.ipynb` | `python tools/build_notebooks.py SE##` | `SE##_CA_*.ipynb`, the code-along notebook |
 | `figs/src/SE##.py` | `python figs/src/SE##.py` | `figs/SE##/*.png`, the notebook diagrams |
-| `slides/src/SE##.py` | `python slides/src/SE##.py` | `slides/SE##.pptx` |
 | any file in `utils/` | `python tools/set_branch.py <branch>` | `colab_files.txt`, plus all code-along notebooks |
 
-Never edit a `SE##_CA_*.ipynb` file by hand. Slides also need `pip install python-pptx pygments`. Session 1 is the worked example for all three. Finish with `python -m pytest -q tests`.
+Never edit a `SE##_CA_*.ipynb` file by hand. Session 1 is the worked example. Finish with `python -m pytest -q tests`.
 
 ## Notebook cells
 
@@ -63,27 +62,7 @@ Reference the image in a **markdown** cell of the solution notebook, on its own 
 
 ## Slides
 
-`slides/template.pptx` holds the layouts, colours and fonts (InputMono). `tools/deck.py` fills it with native shapes, so diagrams stay editable in PowerPoint.
-
-```python
-from deck import Deck
-
-d = Deck('SE02')
-s = d.grey('A SINGLE NEURON HITS A WALL', 'PART I', """
-[05:00] Speaker notes, with the minute at which the slide starts.
-""")
-s.pill('TYPE ALONG · EXERCISE 1')               # marks slides that go with the notebook
-s.code(1, 9.6, 3.0, 11.3)                       # code of exercise 1, read from the solution notebook
-s.text(1.11, 3.0, 7.5, 3, '**Key words** are bold.', size=23)
-d.save()
-```
-
-- Slide types: `grey` and `blue` (content), `divider`, `question`, and `slide('Session title', ...)`. Alternate grey and blue.
-- The title is a claim on one line, 45 characters at most.
-- The slide is 22 by 12.375 inches. Content sits between x = 1.11 and 20.91, and y = 2.8 and 10.4.
-- Body text is 20 to 25 pt. Every slide has speaker notes.
-- After changing an exercise, rebuild the deck. A test fails if a code panel no longer matches the notebook.
-- Previews without InputMono are approximate. Check line breaks in PowerPoint.
+Participants get PDF files, in `website/slides/`. The PowerPoint files with the speaker notes, and the scripts that build both, are on the `presenter` branch. Never merge `presenter` into another branch: merge the development branch into `presenter`, rebuild there (see `docs/slides.md` on that branch), and copy the new PDFs back.
 
 ## Reviewing on Colab before a merge
 

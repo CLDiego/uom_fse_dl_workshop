@@ -188,34 +188,19 @@ def test_checks_need_only_their_own_part(airfoil):
 
 
 def test_se04_tool_guidance_agrees_everywhere():
-    """The notebook, the slides and the cheat sheet list the same tools and the same date."""
+    """The notebook and the cheat sheet list the same tools and the same date."""
     import json
     from pathlib import Path
-    pptx = pytest.importorskip('pptx')
     root = Path(utils.find_project_root())
     notebook = '\n'.join(''.join(c['source']) for c in json.loads(
         (root / 'solutions/SE04_SL_AI_Assisted_Coding.ipynb').read_text(encoding='utf-8'))['cells'])
-    slides = '\n'.join(sh.text_frame.text for s in pptx.Presentation(root / 'slides/SE04.pptx').slides
-                       for sh in s.shapes if sh.has_text_frame)
     sheet = (root / 'docs/ai_coding_cheatsheet.md').read_text(encoding='utf-8')
-    for text in (notebook, slides, sheet):
+    for text in (notebook, sheet):
         text = text.replace('’', "'")
         for phrase in ('Microsoft 365 Copilot', 'Copilot Chat', 'NebulaONE', 'GitHub Copilot', "Colab's AI features",
                        'Coding agents', '22 December 2026'):
             assert phrase in text
 
-
-def test_se04_slides_show_the_buggy_code_of_the_notebook():
-    pptx = pytest.importorskip('pptx')
-    from pathlib import Path
-    panels = 0
-    for slide in pptx.Presentation(Path(utils.find_project_root()) / 'slides/SE04.pptx').slides:
-        for shape in slide.shapes:
-            if shape.name.startswith('buggy SE04'):
-                panels += 1
-                cell = _exercise_cell('SE04_CA_AI_Assisted_Coding.ipynb', shape.name.split()[-1])
-                assert all(line.strip() in cell for line in shape.text_frame.text.split('\n'))
-    assert panels == 4
 
 
 def test_zero_grad_outside_loop_is_caught(airfoil, capsys):
