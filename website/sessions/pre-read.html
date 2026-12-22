@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before the workshop</title>
+<meta name="description" content="The pre-read of the Deep Learning Workshop: check your set-up and revise Python classes, NumPy, Pandas and the main ideas of machine learning.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="0">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>Before the workshop</h1>
+    <p class="lede">The live sessions move quickly. An hour at home gives you the Python, the array shapes and the vocabulary that they build on.</p>
+    <p class="sec">Do this before Monday 15 February. Nothing is assessed, and you can skip what you already know.</p>
+  </div>
+  <div class="num" style="--c:var(--violet-2)"><span>Pre-read</span><b>0</b><span>Five short parts, about an hour</span></div>
+  <div class="stack"></div>
+</div>
+
+<section class="spread" id="parts"><div class="in">
+  <div class="text">
+    <h2>Which parts do you need?</h2>
+    <p class="lede">Answer four questions. They tell you which parts of the notebook are worth your time, and which ones you can skip.</p>
+    <p>Everyone should do Part 1, the set-up check. It takes five minutes, and it finds problems with Colab while there is still time to fix them.</p>
+    <p class="warn"><b>Do not guess</b>If you are not sure, choose “I am not sure”. Ten minutes at home are cheaper than ten minutes lost in a session.</p>
+  </div>
+  <div class="fig" id="fig-self-test">
+    <div id="quiz"></div>
+    <div class="verdict" id="plan" aria-live="polite"></div>
+    <p style="margin-top:14px"><a class="btn go" data-link="colab">Open the notebook in Colab</a></p>
+  </div>
+</div></section>
+
+<section class="spread" id="classes"><div class="in full">
+  <div class="text">
+    <h2>Read a class, line by line</h2>
+    <p class="lede">Every dataset and every network in PyTorch is a class. You write your first one in Session 1. Choose a line to see what it does.</p>
+  </div>
+  <div class="steps" id="fig-class"><ol id="classlist"></ol><div class="what" id="classwhat" aria-live="polite"></div></div>
+  <div class="code"><button type="button">Copy</button><pre>class Recordings:
+    def __init__(self, signals, labels):
+        self.signals = signals
+        self.labels = labels
+
+    def __len__(self):
+        return len(self.signals)
+
+    def __getitem__(self, i):
+        return self.signals[i], self.labels[i]
+
+data = Recordings(signals, ["normal", "faulty", "normal"])
+print(len(data))
+signal, label = data[1]</pre></div>
+</div></section>
+
+<section class="spread" id="axes"><div class="in">
+  <div class="text">
+    <h2>The axis you name disappears</h2>
+    <p class="lede">A mean turns many numbers into fewer. <code>axis</code> says in which direction, and that dimension is gone from the result.</p>
+    <p>The table has 4 samples (rows) and 3 features (columns). The mean over axis 0 gives one value for each feature. The mean over axis 1 gives one value for each sample.</p>
+    <p class="try"><b>Try this</b>You want to standardise each feature. Which axis do you need? Choose it, and check that you get three values.</p>
+    <p>PyTorch calls the same argument <code>dim</code>.</p>
+  </div>
+  <figure class="fig" id="fig-axis">
+    <div class="bar">
+      <fieldset class="seg" id="op"><legend>Operation</legend><button type="button" data-v="mean" aria-pressed="true">mean</button><button type="button" data-v="sum" aria-pressed="false">sum</button><button type="button" data-v="max" aria-pressed="false">max</button></fieldset>
+      <fieldset class="seg" id="axis"><legend>Direction</legend><button type="button" data-v="0" aria-pressed="true">axis=0</button><button type="button" data-v="1" aria-pressed="false">axis=1</button><button type="button" data-v="" aria-pressed="false">no axis</button></fieldset>
+    </div>
+    <p class="shape" id="axis-shape" aria-live="polite"></p>
+    <svg class="plot" id="table" role="img" aria-label="A table with 4 rows and 3 columns, and the result of the operation"></svg>
+  </figure>
+</div></section>
+
+<section class="spread" id="broadcasting"><div class="in flip">
+  <div class="text">
+    <h2>Do these two shapes fit?</h2>
+    <p class="lede">NumPy and PyTorch stretch a smaller array to fit a larger one. This is called broadcasting. It saves loops, and it hides mistakes.</p>
+    <p>Line up the shapes from the right. Two sizes fit if they are equal, or if one of them is 1. A missing size counts as 1.</p>
+    <p class="try"><b>Try this</b>Give <code>a</code> the shape (64, 1) and <code>b</code> the shape (64,). These are the predictions and targets of many first networks. How many differences do you get?</p>
+    <p class="warn"><b>No error is not good news</b>That subtraction runs, and the network then learns the wrong thing. Print both shapes before you compute a loss.</p>
+  </div>
+  <figure class="fig" id="fig-broadcasting">
+    <div class="bar"><fieldset class="seg" id="shape-a"><legend>Shape of a</legend></fieldset><fieldset class="seg" id="shape-b"><legend>Shape of b</legend></fieldset></div>
+    <svg class="plot" id="fit" role="img" aria-label="The two shapes, lined up from the right"></svg>
+    <div class="verdict" id="fits" aria-live="polite"></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="overfitting"><div class="in">
+  <div class="text">
+    <h2>Why a perfect fit can be useless</h2>
+    <p class="lede">A model that follows every training point also follows the noise. You only notice it on data that the model has not seen.</p>
+    <p>So we split the rows first. The <b>training set</b> fits the model. The <b>validation set</b> compares models. The <b>test set</b> is used once, at the end.</p>
+    <p class="try"><b>Try this</b>Raise the degree from 1 to 12 and watch both errors. Which degree would you choose? Then give the model 60 training rows, and look at degree 12 again.</p>
+    <p>A deep network can have millions of parameters, so this matters even more. In <a href="training.html">Session 3</a> you learn to stop the training in time.</p>
+  </div>
+  <figure class="fig" id="fig-overfitting">
+    <div class="bar"><fieldset class="seg" id="rows"><legend>Training rows</legend><button type="button" data-v="20" aria-pressed="true">20</button><button type="button" data-v="60" aria-pressed="false">60</button></fieldset>
+      <label class="sl" for="degree"><span>Degree of the polynomial <output id="degree-out"></output></span><input type="range" id="degree" min="1" max="12" step="1" value="1"></label></div>
+    <div class="key"><span><i style="background:var(--violet)"></i>training rows</span><span><i style="background:var(--orange)"></i>validation rows</span><span><i style="background:var(--ink)"></i>model</span></div>
+    <svg class="plot" id="curve" role="img" aria-label="Reaction rate against concentration, with the fitted curve"></svg>
+    <h3 style="font-size:15px;letter-spacing:0;margin-top:14px">Mean squared error at every degree</h3>
+    <svg class="plot" id="errors" role="img" aria-label="Training and validation error against the degree"></svg>
+    <div class="stats" aria-live="polite"><div><b id="etrain"></b><span>training error</span></div><div><b id="eval"></b><span>validation error</span></div><div><b id="state" style="font-size:26px;line-height:1.6"></b><span id="why"></span></div></div>
+    <figcaption>Simulated experiments with noise, the same table as in the notebook. With 60 training rows, 40 are left for validation, and none are kept for a test.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="ready"><div class="in flip">
+  <div class="text">
+    <h2>Ready for Day 1</h2>
+    <p class="lede">Tick these off by Monday 15 February. Your ticks stay in this browser.</p>
+    <p>Something does not work? Look in the <a href="../how-to.html">error finder</a>, or come at 12:00. The first 15 minutes of Day 1 are for set-up problems.</p>
+    <p>New words are in the <a href="../glossary.html">glossary</a>.</p>
+  </div>
+  <div class="fig"><ul class="checks" id="ready-list">
+    <li><label><input type="checkbox"><span><b>The set-up check passes</b>Part 1 of the notebook runs without errors on the laptop you will bring.</span></label></li>
+    <li><label><input type="checkbox"><span><b>I can choose a GPU in Colab</b>The steps are in the <a href="../setup.html#colab">set-up guide</a>.</span></label></li>
+    <li><label><input type="checkbox"><span><b>I can sign in to Copilot Chat</b>Open <a href="https://m365.cloud.microsoft/chat">m365.cloud.microsoft/chat</a> with your University account. We use it in Session 4.</span></label></li>
+    <li><label><input type="checkbox"><span><b>I did the parts of the notebook that I need</b>The self-test at the top of this page tells you which.</span></label></li>
+    <li><label><input type="checkbox"><span><b>I have a question from my own research</b>What would you like to predict, detect or measure? Write one sentence, and bring it.</span></label></li>
+  </ul></div>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/data-pre-read.js"></script>
+<script src="../assets/js/pre-read.js"></script>
+</body>
+</html>

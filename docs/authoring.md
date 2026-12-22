@@ -8,6 +8,8 @@ Everything participants see is generated from a few source files. Edit the sourc
 | `figs/src/SE##.py` | `python figs/src/SE##.py` | `figs/SE##/*.png`, the notebook diagrams |
 | any file in `utils/` | `python tools/set_branch.py <branch>` | `colab_files.txt`, plus all code-along notebooks |
 
+Session 0 is the pre-read that participants do at home. It follows the same rules and has no slides. Its interactive page is `website/sessions/pre-read.html`.
+
 Never edit a `SE##_CA_*.ipynb` file by hand. Session 1 is the worked example. Finish with `python -m pytest -q tests`.
 
 ## Notebook cells

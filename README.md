@@ -111,7 +111,7 @@ Then open any `SE##_CA_*.ipynb` notebook and run the first setup cell.
 
 ## Workshop Schedule 🧠
 
-**Before Day 1 (optional, 15 min):** [`SE00_Python_refresher.ipynb`](SE00_Python_refresher.ipynb), a NumPy and Pandas refresher. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE00_Python_refresher.ipynb)
+**Before Day 1 (at home, about an hour):** [`SE00_CA_Python_refresher.ipynb`](SE00_CA_Python_refresher.ipynb), the pre-read. It checks your set-up and revises Python classes, NumPy, Pandas and the main ideas of machine learning. A [short self-test](https://cldiego.github.io/uom_fse_dl_workshop/sessions/pre-read.html) shows which parts you can skip. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE00_CA_Python_refresher.ipynb)
 
 ### Day 1 (Monday 15 February): Foundations & Responsible AI Coding
 
@@ -181,7 +181,7 @@ warning. Create the ZIP once with `python -m utils.data.hls`, on a computer that
 
 ```
 uom_fse_dl_workshop/
-├── SE00_Python_refresher.ipynb   # optional pre-reading
+├── SE00_CA_*.ipynb               # the pre-read, to do at home
 ├── SE##_CA_*.ipynb               # code-along notebooks (generated from the solutions)
 ├── solutions/SE##_SL_*.ipynb     # solution notebooks
 ├── docs/                         # handouts and the authoring guide
@@ -207,7 +207,7 @@ The slides are PDF files: [1](website/slides/SE01.pdf), [2](website/slides/SE02.
 ## Prerequisites 🔧
 
 * Basic Python programming
-* Some familiarity with NumPy and Pandas (or work through `SE00_Python_refresher.ipynb`)
+* Some familiarity with NumPy and Pandas (or work through the pre-read, `SE00_CA_Python_refresher.ipynb`)
 * Basic machine learning ideas (training/test data, loss functions) are helpful but not required
 * No PyTorch experience required
 
