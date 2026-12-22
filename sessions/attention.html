@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attention, Vision Transformers and foundation models</title>
+<meta name="description" content="Session 7 of the Deep Learning Workshop: attention, patches, few-shot classification and anomaly detection without training.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="7">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>Attention, Vision Transformers and foundation models</h1>
+    <p class="lede">Language models and image generators share one mechanism: attention. You write it yourself. Then you use a foundation model to classify steel from ten labels per class, and to find defects without training.</p>
+    <p class="sec">Monday 22 February, 15:10 to 16:25. You need Sessions 5 and 6.</p>
+  </div>
+  <div class="num" style="--c:var(--blue)"><span>Session</span><b>7</b><span>60 labelled images, 98.6% correct</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="attend"><div class="in">
+  <div class="text">
+    <h2>Every word looks at every other word</h2>
+    <p class="lede">Each token asks a question, its query. It compares the question with the key of every token, and takes a weighted average of their values.</p>
+    <p class="eq">softmax(Q Kᵀ / √d) V</p>
+    <p>Here each word has four hand-made numbers: how much it is about corrosion, cracks, the sky and the weather. In a real network, training finds the numbers.</p>
+    <p class="try"><b>Try this</b>Choose “cloud”. Which word gets most of its attention, apart from itself? Then switch off the division by √d and see the weights become more extreme.</p>
+  </div>
+  <figure class="fig" id="fig-attention" data-page="8">
+    <div class="bar"><fieldset class="seg" id="word"><legend>This word looks around</legend></fieldset>
+    <fieldset class="seg" id="scale"><legend>Divide the scores by √d</legend><button type="button" data-v="1" aria-pressed="true">Yes</button><button type="button" data-v="0" aria-pressed="false">No</button></fieldset></div>
+    <svg class="plot" id="rays" role="img" aria-label="How strongly the chosen word attends to each word"></svg>
+    <h3 style="font-size:15px;letter-spacing:0;margin:20px 0 8px">All the weights. Each row adds up to 1</h3>
+    <div class="scroll"><table id="wtable" style="text-align:center;font-variant-numeric:tabular-nums"></table></div>
+    <figcaption>Calculated in your browser, with the same table of numbers as the notebook.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="patches"><div class="in flip">
+  <div class="text">
+    <h2>Cut the image, and it becomes a sentence</h2>
+    <p class="lede">A Vision Transformer cuts the image into patches. Each patch becomes one token, and every patch can look at every other.</p>
+    <p>Double the width of the image and you get four times as many patches, and sixteen times as many pairs. That is why large micrographs need tiles or a hierarchical model such as Swin.</p>
+    <div class="code"><button type="button">Copy</button><pre>strips = img.unfold(1, patch, patch)
+patches = strips.unfold(2, patch, patch)
+tokens = patches.reshape(-1, patch * patch)</pre></div>
+  </div>
+  <figure class="fig" id="fig-patches" data-page="10">
+    <div class="bar"><fieldset class="seg" id="isize"><legend>Image width</legend><button type="button" data-v="224" aria-pressed="true">224</button><button type="button" data-v="448" aria-pressed="false">448</button><button type="button" data-v="2048" aria-pressed="false">2,048</button></fieldset>
+    <fieldset class="seg" id="psize"><legend>Patch width</legend><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="16" aria-pressed="true">16</button><button type="button" data-v="32" aria-pressed="false">32</button></fieldset></div>
+    <svg class="plot" id="cutup" role="img" aria-label="The image cut into patches"></svg>
+    <div class="stats" aria-live="polite"><div><b id="ntok"></b><span>tokens</span></div><div><b id="npair"></b><span>pairs of patches</span></div><div><b id="tlen"></b><span>pixels in each token of a grey image</span></div></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="few"><div class="in">
+  <div class="text">
+    <h2>Ten labels per class can be enough</h2>
+    <p class="lede">DINOv2 was trained on 142 million images without labels. We keep it frozen. It turns each image into 384 numbers, and only a small linear classifier is trained.</p>
+    <p>With ten labelled images of each defect, the classifier is right about 98.6% of the time. Guessing gives 17%.</p>
+    <p class="warn"><b>Look at the spread</b>With one label per class, the result depends on which image you happened to label. Repeat with several random choices, and report the range.</p>
+    <div class="code"><button type="button">Copy</button><pre>probe = LogisticRegression(max_iter=2000)
+probe.fit(train_X[few], train_y[few])
+accuracy = probe.score(test_X, test_y)</pre></div>
+  </div>
+  <figure class="fig" id="fig-few-shot" data-page="18">
+    <svg class="plot" id="fewplot" role="img" aria-label="Test accuracy against the number of labelled images per class"></svg>
+    <div class="scroll"><table id="fewtable" style="margin-top:12px"></table></div>
+    <figcaption>Accuracy on 270 test images of steel defects. Three random choices of the labelled images for each number of labels, calculated from the features saved in the repository.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="nuts"><div class="in full">
+  <div class="text"><h2>Find defects without showing one</h2>
+  <p class="lede">Remember the patches of defect-free parts. For a new part, measure how far each patch is from the nearest normal one. A patch that is far from everything normal is suspicious.</p></div>
+  <figure class="fig" id="fig-anomalies" data-page="23">
+    <div class="bar"><label class="sl" for="lim"><span>Raise the alarm above a score of <output id="lim-out"></output></span><input type="range" id="lim" min="20" max="51" step="0.5" value="32"></label></div>
+    <svg class="plot" id="nutplot" role="img" aria-label="Anomaly score of 115 metal nuts by type of defect"></svg>
+    <div class="stats" aria-live="polite"><div><b id="caught"></b><span>of 93 defective nuts found</span></div><div><b id="falsea"></b><span>of 22 good nuts stopped by mistake</span></div><div><b>0.99</b><span>AUROC, which needs no threshold</span></div></div>
+    <figcaption>Scores from the notebook, saved in the repository. Metal nuts from MVTec AD (Bergmann et al., 2019, CC BY-NC-SA 4.0: no commercial use).</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="which"><div class="in">
+  <div class="text">
+    <h2>Which approach for your data?</h2>
+    <p class="lede">Start with a frozen model. It takes about ten minutes, and gives a baseline that any later model has to beat.</p>
+    <p>The numbers are rules of thumb, not limits. With little data, a pretrained CNN is at least as good as a Vision Transformer. Pretraining does most of the work.</p>
+  </div>
+  <figure class="fig" id="fig-choose" data-page="24"><div class="ops" id="mydata" role="group" aria-label="Your data"></div><div class="verdict" id="advice" style="--c:var(--green);padding:clamp(22px,3vw,40px)" aria-live="polite"></div></figure>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/data-session7.js"></script>
+<script src="../assets/js/session7.js"></script>
+</body>
+</html>

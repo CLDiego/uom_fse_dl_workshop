@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transfer learning for segmentation</title>
+<meta name="description" content="Session 6 of the Deep Learning Workshop: Dice against accuracy, the U-Net and a pretrained encoder, with interactive figures.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="6">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>Transfer learning for segmentation</h1>
+    <p class="lede">Classification says what is in an image. Segmentation says where, pixel by pixel. You find cracks with a U-Net, then replace half of it with a network that has already seen a million photos.</p>
+    <p class="sec">Monday 22 February, 13:40 to 14:55. You need Session 5 and the training loop of Session 3.</p>
+  </div>
+  <div class="num" style="--c:var(--pink)"><span>Session</span><b>6</b><span>300 photos to learn from, 237 to test</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="overlap"><div class="in full">
+  <div class="text"><h2>95% accurate, and it never finds a crack</h2>
+  <p class="lede">Cracks cover only a few percent of the pixels. A model that always answers “no crack” is right almost everywhere and useless. So score the overlap instead.</p></div>
+  <figure class="fig" id="fig-dice" data-page="12">
+    <div class="bar"><label class="sl" for="cut"><span>Call it a crack above a probability of <output id="cut-out"></output></span><input type="range" id="cut" min="0.02" max="1" step="0.02" value="0.5"></label>
+    <button type="button" class="btn" id="never">Never find a crack</button></div>
+    <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))">
+      <div><div class="gridhead"><span>The photo</span></div><canvas id="photo" width="120" height="75" style="aspect-ratio:8/5;height:auto;image-rendering:pixelated" role="img" aria-label="Drawing of a concrete surface with a crack and a joint"></canvas></div>
+      <div><div class="gridhead"><span>The prediction</span></div><canvas id="errors" width="120" height="75" style="aspect-ratio:8/5;height:auto;image-rendering:pixelated" role="img" aria-label="Pixels found, missed and false alarms"></canvas></div></div>
+    <div class="key" style="margin-top:14px"><span><i style="background:var(--violet)"></i>Found</span><span><i style="background:var(--red)"></i>Missed</span><span><i style="background:#f2c230"></i>False alarm</span></div>
+    <div class="stats" aria-live="polite"><div><b id="acc"></b><span>pixel accuracy</span></div><div><b id="dice"></b><span>Dice: 2 × found / (predicted + real)</span></div><div><b id="iou"></b><span>IoU: found / (predicted or real)</span></div></div>
+    <figcaption>A drawing with invented predictions, not a real photo. In the notebook you make the same map for the test photos.</figcaption>
+  </figure>
+  <p class="warn" style="max-width:none"><b>The threshold is your decision</b>For a safety inspection, a missed crack costs more than a false alarm, so a lower threshold makes sense. Choose it on the validation set, never on the test set.</p>
+</div></section>
+
+<section class="spread" id="unet"><div class="in">
+  <div class="text">
+    <h2>Down to understand, up to locate</h2>
+    <p class="lede">The encoder shrinks the image and learns what is in it. The decoder grows it back and works out where. Skip connections carry the fine detail across.</p>
+    <p>A crack can be two pixels wide. That detail is lost at the bottom of the U, and the skips bring it back.</p>
+    <p class="try"><b>Try this</b>Select each block and follow the shape. On the way up, the channels double for a moment when the skip is joined on.</p>
+  </div>
+  <figure class="fig" id="fig-unet" data-page="8">
+    <svg class="plot" id="u" role="group" aria-label="The U-Net. Choose a block"></svg>
+    <div class="verdict" id="uinfo" aria-live="polite"></div>
+    <figcaption>The U-Net of the notebook, for a colour crop of 256 by 256 pixels.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="masks"><div class="in flip">
+  <div class="text">
+    <h2>If the image flips, the mask flips too</h2>
+    <p class="lede">The label is now a picture. A crop, a flip or a rotation must be the same for the image and its mask.</p>
+    <p>Changes of brightness or contrast go to the image only. <code>transforms.v2</code> does all this when you say which tensor is the mask.</p>
+    <p class="warn"><b>A misaligned mask gives no error message</b>You only get a poor model. Draw the mask on top of a few augmented images before you train.</p>
+  </div>
+  <figure class="fig" id="fig-masks" data-page="6">
+    <div class="bar"><button type="button" class="btn go" id="flipboth">Flip both</button><button type="button" class="btn" id="flipone">Flip only the image</button></div>
+    <svg class="plot" id="flipdemo" role="img" aria-label="A crack with its mask outline"></svg>
+    <div class="verdict" id="aligned" aria-live="polite"></div>
+    <div class="code" style="margin-top:18px"><button type="button">Copy</button><pre>photo = tv_tensors.Image(photo)
+truth = tv_tensors.Mask(truth)
+image, mask = train_tf(photo, truth)   # one call, same random change</pre></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="borrow"><div class="in">
+  <div class="text">
+    <h2>Borrow an encoder, then wake it gently</h2>
+    <p class="lede">The first layers of a network learn edges and textures, and every photo has those. So start from weights trained on ImageNet.</p>
+    <p>The new decoder starts from random weights and makes large errors at first. If they reached the encoder, they would damage the features you want to keep.</p>
+    <p class="warn"><b>A frozen layer can still change</b><code>requires_grad = False</code> stops the weights. Batch normalisation still updates its running mean in training mode, so put the frozen layers in <code>eval()</code> mode as well.</p>
+  </div>
+  <figure class="fig" id="fig-fine-tuning" data-page="16">
+    <div class="bar"><fieldset class="seg" id="phase"><legend>Training</legend><button type="button" data-v="0" aria-pressed="true">Phase 1: frozen</button><button type="button" data-v="1" aria-pressed="false">Phase 2: fine-tune</button><button type="button" data-v="2" aria-pressed="false">From scratch</button></fieldset></div>
+    <div class="two" style="grid-template-columns:1fr 1fr;gap:1px;background:var(--ink);border:1.5px solid var(--ink)"><div class="verdict" id="enc" style="margin:0"></div><div class="verdict" id="dec" style="margin:0"></div></div>
+    <div class="code" style="margin-top:18px"><button type="button">Copy</button><pre id="phasecode"><span></span></pre></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="gain"><div class="in flip">
+  <div class="text">
+    <h2>A small gain, measured fairly</h2>
+    <p class="lede">Same photos, same 30 epochs. On the 237 test photos, the pretrained encoder scores a Dice of 0.811 against 0.778 from scratch.</p>
+    <p>It did better on 153 of the 237 photos, and the typical gain on one photo was small: a median of 0.007. This is one run with one seed. Report several before you claim a difference.</p>
+    <p class="try"><b>Keep the resolution</b>A hairline crack in a 4,000-pixel photo disappears if you shrink the photo to 256 pixels. For very large photos, train on crops and predict in overlapping tiles.</p>
+  </div>
+  <figure class="fig" id="fig-gain" data-page="19">
+    <div class="key"><span><i style="background:var(--violet)"></i>Pretrained encoder</span><span><i style="background:var(--red)"></i>From scratch (dashed)</span></div>
+    <svg class="plot" id="gainplot" role="img" aria-label="Validation Dice for each epoch"></svg>
+    <div class="scroll"><table style="margin-top:14px"><thead><tr><th>Test set</th><th class="num-col">Dice</th><th class="num-col">IoU</th></tr></thead><tbody><tr><td>From scratch</td><td class="num-col">0.778</td><td class="num-col">0.664</td></tr><tr><td>Pretrained encoder</td><td class="num-col">0.811</td><td class="num-col">0.699</td></tr></tbody></table></div>
+    <figcaption>One training run of each model on DeepCrack (Liu et al., 2019), threshold 0.5. The curve shows the validation photos.</figcaption>
+  </figure>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/data-session6.js"></script>
+<script src="../assets/js/session6.js"></script>
+</body>
+</html>

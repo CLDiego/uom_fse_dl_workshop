@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The modern training loop</title>
+<meta name="description" content="Session 3 of the Deep Learning Workshop: validation, early stopping, learning-rate schedules and an alarm for abnormal heart sounds.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="3">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>The modern training loop</h1>
+    <p class="lede">Your five-line loop works. Now make it robust: validate it, stop it at the right time, and use it to flag abnormal heart sounds after training only on normal ones.</p>
+    <p class="sec">Monday 15 February, 14:30 to 15:45. You need Sessions 1 and 2.</p>
+  </div>
+  <div class="num" style="--c:var(--green)"><span>Session</span><b>3</b><span>312 numbers squeezed into 8, and rebuilt</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="split"><div class="in">
+  <div class="text">
+    <h2>Split recordings, not segments</h2>
+    <p class="lede">Each 15-second recording gives nine segments of 3 seconds. Neighbours share half of their audio.</p>
+    <p>Pick the validation segments at random, and the network has already heard half of a “new” segment during training. The validation loss looks good and means nothing. This is data leakage.</p>
+    <p class="eq">is_val = np.isin(recording, val_recordings)</p>
+    <p class="warn"><b>The scaler follows the same rule</b>Fit it on the training set only. Then use it to transform all three sets.</p>
+  </div>
+  <figure class="fig" id="fig-split" data-page="6">
+    <div class="bar"><fieldset class="seg" id="how"><legend>Choose the validation set by</legend><button type="button" data-v="segment" aria-pressed="true">Segment</button><button type="button" data-v="recording" aria-pressed="false">Recording</button></fieldset><button type="button" class="btn" id="again">Choose again</button></div>
+    <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--green)"></i>Validation</span><span><i style="background:var(--red)"></i>Validation, already heard in training</span></div>
+    <svg class="plot" id="segments" role="img" aria-label="Overlapping segments of 13 recordings, coloured by training or validation set"></svg>
+    <div class="stats" aria-live="polite"><div><b id="leaked"></b><span>validation segments that share audio with training</span></div><div><b id="nval"></b><span>validation segments</span></div></div>
+    <figcaption>The 13 normal recordings of the notebook, with nine segments each.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="stop"><div class="in flip">
+  <div class="text">
+    <h2>Stop when the validation loss turns</h2>
+    <p class="lede">The training loss keeps falling, because the network starts to memorise. The validation loss shows when it stops learning anything general.</p>
+    <p>Early stopping waits for a number of epochs without improvement, called the patience, and then ends the run. The checkpoint keeps the weights of the best epoch.</p>
+    <p class="try"><b>Try this</b>Set the patience to 400 and see how many epochs you waste. Do not make it too short either. Real validation curves are often noisier than this one, and the run could stop at a small bump.</p>
+    <div class="scroll"><table><thead><tr><th>Curves</th><th>Name</th><th>Try</th></tr></thead><tbody>
+      <tr><td>Both stay high</td><td>Underfitting</td><td>Larger network, more epochs, higher learning rate</td></tr>
+      <tr><td>Both fall and level off</td><td>Good fit</td><td>Stop here</td></tr>
+      <tr><td>Training falls, validation does not</td><td>Overfitting</td><td>More data, earlier stop, weight decay, smaller network</td></tr></tbody></table></div>
+  </div>
+  <figure class="fig" id="fig-early-stopping" data-page="15">
+    <div class="bar">
+      <fieldset class="seg" id="size"><legend>Neurons</legend><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="32" aria-pressed="true">32</button></fieldset>
+      <label class="sl" for="patience"><span>Patience <output id="patience-out"></output></span><input type="range" id="patience" min="10" max="400" step="10" value="60"></label>
+    </div>
+    <div class="key"><span><i style="background:var(--violet)"></i>Training</span><span><i style="background:var(--red)"></i>Validation (dashed)</span></div>
+    <svg class="plot" id="curves" role="img" aria-label="Training and validation loss for each epoch, with the best epoch and the stop"></svg>
+    <h3 style="font-size:15px;letter-spacing:0;margin-top:18px">What the saved network predicts</h3>
+    <svg class="plot" id="saved" role="img" aria-label="Predictions of the best network and of the last network"></svg>
+    <div class="stats" aria-live="polite"><div><b id="best"></b><span>best epoch, saved</span></div><div><b id="stopped"></b><span>last epoch of the run</span></div><div><b id="worse"></b><span>validation loss after 800 epochs, against the best</span></div></div>
+    <figcaption>These networks train in your browser on one airfoil spectrum from Session 2. We added noise, and use every second point for validation.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="upgrades"><div class="in full">
+  <div class="text"><h2>Five upgrades, one to three lines each</h2><p class="lede">You will find these in most current research code. With ten training recordings they change the result only a little. They matter most for large networks and long runs.</p></div>
+  <div class="steps" id="fig-upgrades" data-page="12"><ol id="ups"></ol><div class="what" id="upwhat" aria-live="polite"></div></div>
+</div></section>
+
+<section class="spread" id="schedule-lr"><div class="in">
+  <div class="text">
+    <h2>Warm up, then cool down</h2>
+    <p class="lede">Small steps at the start keep random weights from jumping around. Large steps make progress. Small steps at the end settle into the minimum.</p>
+    <div class="code"><button type="button">Copy</button><pre id="lrcode"><span></span></pre></div>
+    <p class="warn"><b>Epoch or batch?</b>This schedule moves once each epoch. OneCycleLR, used in Session 5, moves after every batch. Call <code>scheduler.step()</code> in the wrong place, and the learning rate falls far too early or far too late.</p>
+  </div>
+  <figure class="fig" id="fig-learning-rate" data-page="13">
+    <div class="bar"><label class="sl" for="warm"><span>Warm-up epochs <output id="warm-out"></output></span><input type="range" id="warm" min="1" max="50" value="5"></label>
+    <label class="sl" for="maxlr"><span>Highest learning rate <output id="maxlr-out"></output></span><input type="range" id="maxlr" min="0" max="2" step="1" value="1"></label></div>
+    <svg class="plot" id="lrplot" role="img" aria-label="Learning rate for each epoch"></svg>
+    <figcaption>Linear warm-up from a tenth of the highest rate, then a cosine curve to zero, over 150 epochs.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="alarm"><div class="in full">
+  <div class="text"><h2>An alarm is only as good as its threshold</h2>
+  <p class="lede">The autoencoder rebuilds normal sounds well and strange sounds badly. A segment with a large error raises an alarm. How large is too large?</p></div>
+  <figure class="fig" id="fig-alarm" data-page="20">
+    <div class="bar">
+      <label class="sl" for="thr"><span>Normal validation sounds below the threshold <output id="thr-out"></output></span><input type="range" id="thr" min="70" max="99.5" step="0.5" value="95"></label>
+      <label class="sl" for="prev"><span>Patients with an abnormal heart <output id="prev-out"></output></span><input type="range" id="prev" min="1" max="80" value="5"></label>
+      <fieldset class="seg" id="place"><legend>Normal test recordings from</legend><button type="button" data-v="0" aria-pressed="false">The same place</button><button type="button" data-v="1.26" aria-pressed="true">Another place</button></fieldset>
+    </div>
+    <div class="key"><span><i style="background:var(--violet)"></i>Normal</span><span><i style="background:var(--red)"></i>Abnormal</span></div>
+    <svg class="plot" id="dist" role="img" aria-label="Distribution of the reconstruction error for normal and abnormal sounds, with the threshold"></svg>
+    <div class="stats" aria-live="polite"><div><b id="recall"></b><span>of abnormal sounds raise an alarm (recall)</span></div><div><b id="fpr"></b><span>of normal sounds raise an alarm (false alarms)</span></div><div><b id="ppv"></b><span>of alarms are correct (precision)</span></div></div>
+    <figcaption>Simulated errors, to show how the numbers move together. You measure real ones in the notebook.</figcaption>
+  </figure>
+  <p class="warn" style="max-width:none"><b>Precision depends on how common the condition is</b>With 85% recall, 35% false alarms and 5% abnormal hearts, only about 11 in 100 alarms are correct. The detector did not change. The population did.</p>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/data-airfoil.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/net.js"></script>
+<script src="../assets/js/session3.js"></script>
+</body>
+</html>

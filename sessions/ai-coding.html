@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI-assisted coding for research</title>
+<meta name="description" content="Session 4 of the Deep Learning Workshop: approved tools, checkable prompts, and six classic bugs to find.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="4">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>AI-assisted coding for research</h1>
+    <p class="lede">An assistant can write a training loop in seconds. It can also write one with a silent bug that invalidates a thesis chapter. You learn what you may share, how to ask, and how to check.</p>
+    <p class="sec">Monday 15 February, 16:00 to 16:45. You need Sessions 1 to 3. No paid tool needed.</p>
+  </div>
+  <div class="num" style="--c:var(--violet-2)"><span>Session</span><b>4</b><span>Six bugs. Three of them leave a good score</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="paste"><div class="in">
+  <div class="text">
+    <h2>May I paste this?</h2>
+    <p class="lede">Decide by what the text contains, before you think about which tool is best.</p>
+    <p>An assistant rarely needs your data. Describe it instead: column names, types, shapes and two invented rows.</p>
+    <p>“Not listed” does not mean forbidden. The University has not approved the tool for restricted information, and you are responsible for what you share.</p>
+    <p class="warn"><b>An approved tool is not a permission</b>It does not change what your ethics approval or your contract allows.</p>
+  </div>
+  <figure class="fig" id="fig-paste" data-page="8">
+    <div class="ops" id="what-paste" role="group" aria-label="What do you want to paste?" style="font-family:var(--sans)"></div>
+    <div class="verdict" id="may" aria-live="polite"></div>
+    <div class="scroll" style="margin-top:26px"><table><thead><tr><th>Tool</th><th>Approved list</th><th>Good to know</th></tr></thead><tbody>
+      <tr><td><b>Microsoft 365 Copilot</b></td><td>Yes</td><td>Word, Excel, Teams. Licences arrive in phases</td></tr>
+      <tr><td><b>Copilot Chat</b></td><td>Yes</td><td>Sign in with your University account. Prompts do not train the model</td></tr>
+      <tr><td><b>NebulaONE</b></td><td>Yes</td><td>Early adopters, by request</td></tr>
+      <tr><td><b>GitHub Copilot</b></td><td>Not listed</td><td>A personal account. Prompts and code train GitHub’s models unless you opt out</td></tr>
+      <tr><td><b>Colab’s AI features</b></td><td>Not listed</td><td>Google keeps prompts and code, and human reviewers may read them</td></tr>
+      <tr><td><b>Coding agents</b></td><td>Not listed</td><td>They edit files and run commands. Give them the smallest permissions</td></tr></tbody></table></div>
+    <figcaption>Checked on 22 December 2026 against the <a href="https://www.staffnet.manchester.ac.uk/ai-hub/tools-and-resources/">approved tools page</a>. The list changes, so check it again. Questions: ai-hub@manchester.ac.uk</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="ask"><div class="in flip">
+  <div class="text">
+    <h2>Ask for something you can check</h2>
+    <p class="lede">Give the context, the task and the constraints. Then say how you will check the answer.</p>
+    <p>If the check fails, send back the full error message. “It doesn’t work” gives the assistant nothing to go on.</p>
+    <p class="try"><b>Try this</b>Compare the two requests for the same task. The vague one gives code that runs, with the wrong number type and the wrong shape, because the request never mentioned them.</p>
+  </div>
+  <figure class="fig" id="fig-prompts" data-page="10">
+    <div class="bar"><fieldset class="seg" id="task"><legend>I want to</legend><button type="button" data-v="0" aria-pressed="true">Write code</button><button type="button" data-v="1" aria-pressed="false">Fix an error</button><button type="button" data-v="2" aria-pressed="false">Review code</button><button type="button" data-v="3" aria-pressed="false">Get tests</button></fieldset></div>
+    <p class="sec">Vague</p><p class="lede" id="vague" style="margin:4px 0 20px"></p>
+    <p class="sec" style="margin-bottom:6px">Checkable</p>
+    <div class="code"><button type="button">Copy</button><pre id="good" style="white-space:pre-wrap;padding-top:52px"><span></span></pre></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="bugs"><div class="in full">
+  <div class="text"><h2>Find the six bugs</h2>
+  <p class="lede">An assistant wrote this script. It is tidy, commented and plausible, and it has two bugs in each part. Select the lines that you think are wrong.</p></div>
+  <figure class="fig" id="fig-bugs" data-page="14">
+    <div class="bar"><fieldset class="seg" id="part"><legend>Part</legend><button type="button" data-v="0" aria-pressed="true">Prepare the data</button><button type="button" data-v="1" aria-pressed="false">Train</button><button type="button" data-v="2" aria-pressed="false">Choose and report</button></fieldset>
+    <button type="button" class="btn" id="reveal">Show the bugs</button></div>
+    <div class="lines" id="script"></div>
+    <div id="notes" aria-live="polite" style="display:grid;gap:12px;margin-top:16px"></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="shape-trap"><div class="in">
+  <div class="text">
+    <h2>One missing bracket, sixteen errors</h2>
+    <p class="lede">The network returns shape (N, 1). A target of shape (N,) does not match, so PyTorch stretches both and compares every prediction with every target.</p>
+    <p>The best such a network can do is predict the average. PyTorch prints a warning and carries on.</p>
+    <p class="eq">assert pred.shape == y.shape</p>
+  </div>
+  <figure class="fig" id="fig-broadcasting" data-page="16">
+    <div class="bar"><fieldset class="seg" id="target"><legend>Shape of the target</legend><button type="button" data-v="1" aria-pressed="false">(4, 1)</button><button type="button" data-v="0" aria-pressed="true">(4,)</button></fieldset></div>
+    <svg class="plot" id="pairs" role="img" aria-label="Predictions compared with targets"></svg>
+    <div class="stats" aria-live="polite"><div><b id="nerr"></b><span>errors in the average</span></div><div><b id="mse"></b><span>mean squared error of a perfect prediction</span></div></div>
+    <figcaption>The four predictions are equal to their four targets: 1, 2, 3 and 4.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="score"><div class="in flip">
+  <div class="text">
+    <h2>A good score does not prove the code is right</h2>
+    <p class="lede">We put each bug back on its own and ran the experiment on five random splits. Three bugs leave the test R² above 0.9.</p>
+    <p>Here the two leaks change nothing you can measure. With a small dataset, or many settings to choose from, the same mistakes can make a result look better than it is.</p>
+  </div>
+  <figure class="fig" id="fig-scores" data-page="19"><div class="hbars" id="effects"></div>
+  <figcaption>Average test R², from the experiment in the notebook. With the wrong target shape it is about −300, because the score also compares every prediction with every target.</figcaption></figure>
+</div></section>
+
+<section class="spread" id="tests"><div class="in">
+  <div class="text">
+    <h2>A useful test can fail</h2>
+    <p class="lede">Assistants write tests that pass. Break your function on purpose and run the test again. If it still passes, it does not test what you think.</p>
+    <p>Use an input for which you know the answer. If one sample is wrong by 3 everywhere, its mean squared error is 9.</p>
+    <div class="code"><button type="button">Copy</button><pre>def test_error_has_the_right_value():
+    x_true = torch.zeros(2, 10)
+    x_recon = x_true.clone()
+    x_recon[1] = 3.0
+    err = reconstruction_error(x_recon, x_true)
+    assert torch.allclose(err, torch.tensor([0.0, 9.0]))</pre></div>
+  </div>
+  <div id="fig-checklist" data-page="22"><h3 style="font:400 30px/1.1 var(--display);letter-spacing:0;margin-bottom:10px">Before you trust it</h3>
+  <ul class="checks" id="trust"></ul><p class="sec" id="done" aria-live="polite" style="margin-top:14px"></p></div>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/session4.js"></script>
+</body>
+</html>

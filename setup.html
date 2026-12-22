@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Set-up</title>
+<meta name="description" content="Prepare Google Colab or your own computer for the Deep Learning Workshop.">
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<main id="main">
+<section class="pagehead" style="--c:var(--violet-2)"><div class="in"><h1>Set-up</h1><p class="lede">Ten minutes before Day 1 save you a stressful start. You need a laptop, a browser and a Google account.</p></div></section>
+<section class="spread" id="colab"><div class="in">
+  <div class="text"><h2>Use Google Colab</h2><p class="lede">It runs in your browser, with a free GPU and nothing to install. Do this once before Day 1, so that the first minutes go to PyTorch.</p><p class="warn"><b>Do not upload sensitive data</b>Colab runs on Google’s servers. Keep personal, embargoed or contract data away from it. For such data, use the <a href="how-to.html#csf3">University’s own GPUs</a>.</p></div>
+  <div class="fig"><ol class="howto"><li><div><h3>Sign in with a Google account</h3><p>A personal account works.</p></div></li><li><div><h3>Open a notebook</h3><p>Every session page has an orange button, “Open the notebook in Colab”. To test your set-up now, open the notebook of <a href="https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/dev-v2/SE01_CA_Intro_to_pytorch.ipynb">Session 1</a>.</p></div></li><li><div><h3>Save your own copy</h3><p>Choose <b>File</b>, then <b>Save a copy in Drive</b>. Otherwise your changes are lost when you close the tab.</p></div></li><li><div><h3>Choose a GPU</h3><p>Choose <b>Runtime</b>, <b>Change runtime type</b>, then a GPU. Do this before you run anything, because changing it restarts the notebook.</p></div></li><li><div><h3>Run the first cell</h3><p>Press Shift and Enter. It downloads the workshop helper files. Colab warns that the notebook comes from GitHub: choose <b>Run anyway</b>.</p></div></li><li><div><h3>Check that it works</h3><p>Run this in a new cell. It should print <code>True</code>.</p><div class="code"><button type="button">Copy</button><pre>import torch
+print(torch.cuda.is_available())</pre></div></div></li></ol></div>
+</div></section>
+
+<section class="spread" id="symbols"><div class="in flip">
+  <div class="text"><h2>Follow the symbols</h2><p class="lede">All seven notebooks work in the same way. You type only a few lines, and each exercise has a check and a solution.</p><p class="try"><b>Fell behind?</b>It happens to everyone. Run the catch-up cell and join again at the next section. You can finish the exercise later.</p></div>
+  <div class="fig"><div class="scroll"><table><thead><tr><th>Symbol</th><th>What to do</th></tr></thead><tbody>
+<tr><td style="white-space:nowrap">⌨️ <b>Type</b></td><td>We write this code together. Then run the check cell below it.</td></tr>
+<tr><td style="white-space:nowrap">▶️ <b>Run</b></td><td>Code that is ready. Predict the output, run the cell and compare.</td></tr>
+<tr><td style="white-space:nowrap">🔧 <b>Change me</b></td><td>Change one value, run it again and compare.</td></tr>
+<tr><td style="white-space:nowrap">💡 <b>Stuck?</b></td><td>Open the solution under the exercise.</td></tr>
+<tr><td style="white-space:nowrap">🛟 <b>Catch-up</b></td><td>Set <code>FELL_BEHIND = True</code> and run the cell. It restores what the next section needs.</td></tr>
+<tr><td style="white-space:nowrap">🏠 <b>Take-home</b></td><td>Extra depth for after the session.</td></tr></tbody></table></div>
+<h3 style="margin-top:28px">Paste a solution into a new cell</h3><div class="code"><button type="button">Copy</button><pre>utils.show_solution("SE05", 1, insert=True)   # session, exercise</pre></div></div>
+</div></section>
+
+<section class="spread" id="before"><div class="in">
+  <div class="text"><h2>What you should know</h2><p class="lede">Basic Python is enough. You do not need any PyTorch.</p><p>If NumPy and Pandas are new to you, or it has been a while, work through the short refresher before Day 1. It takes about 15 minutes.</p><p><a class="btn go" href="https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/dev-v2/SE00_Python_refresher.ipynb">Open the refresher in Colab</a></p></div>
+  <div class="fig"><h3>For Session 4: sign in to Copilot Chat</h3>
+<p>We practise with Microsoft Copilot Chat, which is on the University’s list of approved tools. Open <a href="https://m365.cloud.microsoft/chat">m365.cloud.microsoft/chat</a> and sign in with your University account. Check that you can send a message.</p>
+<h3 style="margin-top:28px">Between the two days</h3>
+<p>There is a week between Day 1 and Day 2. Try the take-home part of one notebook, or load your own data with the steps in <a href="how-to.html#own-data">Use your own data</a>. Bring your questions on 22 February.</p></div>
+</div></section>
+
+<section class="spread" id="local"><div class="in flip">
+  <div class="text"><h2>Work on your own computer</h2><p class="lede">This is optional. You need Python 3.11 or later. Without an NVIDIA GPU the training cells take longer, but they run.</p><p>Finish the installation before the workshop. PyTorch is a large download.</p></div>
+  <div class="fig"><h3>With uv, which is faster</h3><div class="code"><button type="button">Copy</button><pre>pip install uv
+git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+cd uom_fse_dl_workshop
+uv sync
+uv run jupyter notebook</pre></div><h3 style="margin-top:28px">With pip</h3><div class="code"><button type="button">Copy</button><pre>git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+cd uom_fse_dl_workshop
+python -m venv .venv
+source .venv/bin/activate     # on Windows: .venv\Scripts\activate
+pip install .
+jupyter notebook</pre></div></div>
+</div></section>
+</main>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

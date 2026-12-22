@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neural networks on airfoil noise</title>
+<meta name="description" content="Session 2 of the Deep Learning Workshop: from linear regression to a multi-layer perceptron, with interactive figures on NASA wind-tunnel data.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="2">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>Neural networks on airfoil noise</h1>
+    <p class="lede">Air leaving the trailing edge of a wing makes noise, and regulations limit it. In 1989 NASA measured that noise in a wind tunnel. You predict it, first with one neuron and then with a network, and find out how far you can trust the result.</p>
+    <p class="sec">Monday 15 February, 13:15 to 14:15. You need Session 1: tensors, autograd and the gradient-descent loop.</p>
+  </div>
+  <div class="num" style="--c:var(--blue)"><span>Session</span><b>2</b><span>1,503 measurements, 106 wind-tunnel runs</span></div>
+  <div class="stack"></div>
+</div>
+
+<section class="spread" id="neuron"><div class="in">
+  <div class="text">
+    <h2>One neuron is a straight line</h2>
+    <p class="lede">A neuron multiplies its input by a weight, adds a bias, and gives a prediction. The loss is the average squared miss, shown in red.</p>
+    <p class="eq">ŷ = w·x + b<br>loss = mean((ŷ − y)²)</p>
+    <p>Gradient descent asks which way is downhill on the loss map, then takes a step that way. The learning rate sets how long the step is.</p>
+    <p class="try"><b>Try this</b>Choose the learning rate 1.05 and take a few steps. Each step jumps over the valley and lands higher on the other side. This is what a loss that explodes looks like.</p>
+    <p>However you set the two numbers, the loss stays above <span class="best"></span>. A straight line cannot rise, peak and fall.</p>
+  </div>
+  <figure class="fig" id="fig-neuron" data-page="8">
+    <div class="bar">
+      <label class="sl" for="w"><span>Weight w <output id="wo"></output></span><input type="range" id="w" min="-2" max="2" step="0.01"></label>
+      <label class="sl" for="b"><span>Bias b <output id="bo"></output></span><input type="range" id="b" min="-2" max="2" step="0.01"></label>
+    </div>
+    <div class="bar">
+      <fieldset class="seg" id="lr"><legend>Learning rate</legend><button type="button" data-v="0.05" aria-pressed="true">0.05</button><button type="button" data-v="0.3" aria-pressed="false">0.3</button><button type="button" data-v="1.05" aria-pressed="false">1.05</button></fieldset>
+      <span><button type="button" class="btn go" id="one">Take one step</button> <button type="button" class="btn" id="twenty">Take 20</button> <button type="button" class="btn" id="reset1">Start again</button></span>
+    </div>
+    <div class="two"><div><h3>The line and its mistakes</h3><svg class="plot" id="fit1" role="img" aria-label="Measured noise against frequency, with the straight line set by the weight and bias"></svg></div>
+    <div><h3>The loss map, seen from above</h3><svg class="plot" id="map1" role="img" aria-label="Contours of the loss for each weight and bias, with the path of gradient descent"></svg></div></div>
+    <div class="stats" aria-live="polite"><div><b id="loss1"></b><span>loss now</span></div><div><b class="best"></b><span>lowest loss a line can reach</span></div><div><b id="steps1"></b><span>steps taken</span></div></div>
+    <figcaption>One measured spectrum: chord 0.30 m, 0 degrees, 39.6 m/s. The weight and bias act on standardised values. The notebook uses all five inputs.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="network"><div class="in flip">
+  <div class="text">
+    <h2>An activation lets the line bend</h2>
+    <p class="lede">Put several neurons side by side, pass each one through a non-linear activation, and add them up. Now the model can follow the curve.</p>
+    <p>ReLU gives straight pieces joined at corners, about one corner for each neuron. Tanh gives smooth bends. With only 2 neurons, some random starts get stuck, so train again from new weights.</p>
+    <p class="try"><b>Try this</b>Set the activation to None and use 32 neurons. The network has 97 parameters, and it still draws a straight line. Two linear layers in a row are only one linear layer.</p>
+    <p class="warn"><b>A low loss is not the goal</b>These are the points the network was trained on. A network with enough neurons can also fit the noise in them. Only data it has not seen can tell you if it learned the physics.</p>
+  </div>
+  <figure class="fig" id="fig-network" data-page="13">
+    <div class="bar">
+      <fieldset class="seg" id="neurons"><legend>Neurons</legend><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="8" aria-pressed="true">8</button><button type="button" data-v="32" aria-pressed="false">32</button></fieldset>
+      <fieldset class="seg" id="act"><legend>Activation</legend><button type="button" data-v="none" aria-pressed="false">None</button><button type="button" data-v="relu" aria-pressed="true">ReLU</button><button type="button" data-v="tanh" aria-pressed="false">Tanh</button></fieldset>
+      <button type="button" class="btn go" id="train">Train again from new weights</button>
+    </div>
+    <div class="key"><span><i style="background:var(--violet)"></i>Your network</span><span><i style="background:var(--red)"></i>Best straight line (dashed)</span><span><i style="background:var(--ink);border-radius:50%"></i>Measurements</span></div>
+    <div class="two"><div><h3>What the network predicts</h3><svg class="plot" id="fit2" role="img" aria-label="Measured noise against frequency, with the prediction of the network and the best straight line"></svg></div>
+    <div><h3>How the loss falls</h3><svg class="plot" id="curve2" role="img" aria-label="Training loss against training step"></svg></div></div>
+    <div class="stats"><div><b id="loss2"></b><span>training loss</span></div><div><b id="rmse"></b><span>typical miss on these points</span></div><div><b id="params"></b><span>parameters</span></div></div>
+    <figcaption>This network trains in your browser, on the same spectrum, for 1,500 steps.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="steps"><div class="in full">
+  <div class="text"><h2>Five steps train every network</h2><p class="lede">Every training loop in the workshop repeats these five lines, once for each batch. Choose a step to see what it does and what goes wrong without it.</p></div>
+  <div class="steps" id="fig-training-steps" data-page="9"><ol id="recipe"></ol><div class="what" id="what" aria-live="polite"></div></div>
+  <div class="code"><button type="button">Copy</button><pre><span class="k">def</span> train_epoch(model, loader, loss_fn, optimizer):
+    model.train()                    <span class="c"># training mode (matters for dropout)</span>
+    <span class="k">for</span> xb, yb <span class="k">in</span> loader:
+        optimizer.zero_grad()
+        pred = model(xb)
+        loss = loss_fn(pred, yb)
+        loss.backward()
+        optimizer.step()</pre></div>
+</div></section>
+
+<section class="spread" id="trust"><div class="in full">
+  <div class="text"><h2>The same network scores 0.95 or 0.85. Both are true</h2>
+  <p class="lede">Each column is one wind-tunnel run, and each square is one row of the table. Red squares are held out for the test.</p></div>
+  <figure class="fig" id="fig-split" data-page="17">
+    <div class="bar"><fieldset class="seg" id="split"><legend>How to choose the test set</legend><button type="button" data-v="random" aria-pressed="true">Random rows</button><button type="button" data-v="grouped" aria-pressed="false">Whole runs</button></fieldset>
+    <button type="button" class="btn" id="nextfold" hidden></button></div>
+    <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--red)"></i>Test</span><span id="runinfo">Point at a column to see its run.</span></div>
+    <svg class="plot" id="runs" role="img" aria-label="1,503 measurements in 106 runs, coloured by training or test set"></svg>
+    <div class="stats" aria-live="polite"><div><b id="r2"></b><span id="r2note"></span></div><div><b id="shared"></b><span>runs that appear in both training and test</span></div><div style="grid-column:span 2"><b style="font:650 clamp(19px,1.8vw,26px)/1.25 var(--sans);letter-spacing:-.02em" id="answers"></b><span>the question this split answers</span></div></div>
+    <figcaption>Splits as in the notebook. Scores are its measured results, rounded, on all five inputs with a network of 4,609 parameters.</figcaption>
+  </figure>
+  <p class="warn" style="max-width:none"><b>Ask this about your own data</b>What is the independent unit: a run, a specimen, a patient, a site? Split by that unit, and report the score that matches how the model will be used.</p>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/data-airfoil.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/net.js"></script>
+<script src="../assets/js/session2.js"></script>
+</body>
+</html>

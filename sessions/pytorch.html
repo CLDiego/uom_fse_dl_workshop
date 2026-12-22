@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en-GB" data-root="../">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PyTorch through real data</title>
+<meta name="description" content="Session 1 of the Deep Learning Workshop: tensors, autograd, data pipelines and GPUs, with interactive figures on real recordings.">
+<link rel="icon" href="../assets/favicon.svg">
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-session="1">
+<main id="main">
+<div class="hero">
+  <div class="lead">
+    <h1>PyTorch through real data</h1>
+    <p class="lede">Images, signals, tables and simulations all end up as tensors. You learn PyTorch with a steel surface, a heartbeat, a drag model and particle collisions.</p>
+    <p class="sec">Monday 15 February, 12:15 to 13:15. You need basic Python. New to NumPy? Read the <a href="https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/dev-v2/SE00_Python_refresher.ipynb">Python refresher</a> first.</p>
+  </div>
+  <div class="num" style="--c:var(--orange)"><span>Session</span><b>1</b><span>Four kinds of data, one kind of object</span></div>
+  <div class="stack"></div>
+</div>
+<section class="spread" id="shapes"><div class="in">
+  <div class="text">
+    <h2>Most errors are shape errors</h2>
+    <p class="lede">A tensor is an array of numbers with a shape. A grey image is (height, width). A network wants (batch, channels, height, width).</p>
+    <p><code>unsqueeze</code> adds a dimension of size 1. <code>stack</code> joins tensors along a new dimension. A reduction such as <code>mean(dim=0)</code> removes a dimension.</p>
+    <p class="try"><b>Try this</b>Turn one image into a batch of 32 that a network accepts: (32, 1, 200, 200). It takes two operations. Can you find both orders that work?</p>
+    <p class="warn"><b>When you see an error</b>If PyTorch says that shapes cannot be multiplied, or that it expected a 4D input, print <code>x.shape</code> before anything else.</p>
+  </div>
+  <figure class="fig" id="fig-shapes" data-page="9">
+    <div class="gridhead"><span>Start: one steel image, 200 by 200 pixels</span></div>
+    <div class="ops" id="ops"></div>
+    <p class="shape" id="shape" aria-live="polite"></p>
+    <svg class="plot" id="blocks" role="img" aria-label="Drawing of the tensor"></svg>
+    <div class="code" style="margin-top:16px"><button type="button">Copy</button><pre id="history"><span></span></pre></div>
+    <div class="verdict" id="ready" aria-live="polite"></div>
+    <div style="margin-top:12px" class="ops"><button type="button" class="btn" id="undo">Undo</button><button type="button" class="btn" id="clear">Start again</button></div>
+  </figure>
+</div></section>
+
+<section class="spread" id="heart"><div class="in flip">
+  <div class="text">
+    <h2>Find a heart rate with four operations</h2>
+    <p class="lede">The recording has 60,000 values. Cut it into short frames, measure the loudness of each frame, and look for the strongest rhythm.</p>
+    <p class="eq">frames = wave.unfold(0, frame_len, hop)<br>rms = frames.pow(2).mean(dim=1).sqrt()</p>
+    <p>Each row of <code>frames</code> is one frame, so the mean runs over <code>dim=1</code>. The result has one loudness value for each frame.</p>
+    <p class="try"><b>Try this</b>Make the frames 400 ms long. The two sounds of each beat blur into one, and the estimate changes. The frame has to be shorter than the event you want to see.</p>
+    <p>Change to the irregular heartbeat. The method still prints one number, although this heart has no steady rate. Look at the spectrum before you trust its peak.</p>
+  </div>
+  <figure class="fig" id="fig-heart-rate" data-page="12">
+    <div class="bar">
+      <fieldset class="seg" id="who"><legend>Recording</legend><button type="button" data-v="normal" aria-pressed="true">Normal</button><button type="button" data-v="af" aria-pressed="false">Atrial fibrillation</button></fieldset>
+      <label class="sl" for="frame"><span>Frame length <output id="frame-out"></output></span><input type="range" id="frame" min="20" max="600" step="10" value="50"></label>
+    </div>
+    <h3 style="font-size:15px;letter-spacing:0">Loudness over the first 6 seconds</h3>
+    <svg class="plot" id="loud" role="img" aria-label="Loudness of the heart sound over time"></svg>
+    <h3 style="font-size:15px;letter-spacing:0">Which rhythm is strongest?</h3>
+    <svg class="plot" id="spec" role="img" aria-label="Spectrum of the loudness curve"></svg>
+    <div class="stats" aria-live="polite"><div><b id="bpm"></b><span>beats per minute</span></div><div><b id="nframes" style="font-size:26px;line-height:1.6"></b><span>shape of frames</span></div><div><b id="nrms" style="font-size:26px;line-height:1.6"></b><span>shape of rms</span></div></div>
+    <figcaption>15-second recordings from the HLS-CMDS dataset, made with a digital stethoscope on a clinical manikin (Torabi et al., 2025, CC BY 4.0). Frames overlap by half.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="autograd"><div class="in">
+  <div class="text">
+    <h2>Autograd gives you the slope</h2>
+    <p class="lede">Mark a tensor with <code>requires_grad=True</code>, calculate something, and call <code>backward()</code>. PyTorch returns the exact derivative.</p>
+    <p class="eq">F = ½ ρ v² C<sub>D</sub> A<br>dF/dv = ρ v C<sub>D</sub> A</p>
+    <p>For a cyclist at 10 m/s, one more metre per second costs 5.51 newtons of extra drag. Move the slider to see the slope at other speeds.</p>
+    <div class="code"><button type="button">Copy</button><pre>v = torch.tensor(10.0, requires_grad=True)
+F = 0.5 * 1.225 * v**2 * 0.9 * 0.5
+F.backward()
+print(v.grad)   # tensor(5.5125)</pre></div>
+  </div>
+  <figure class="fig" id="fig-autograd" data-page="15">
+    <div class="bar"><label class="sl" for="speed"><span>Speed v <output id="speed-out"></output></span><input type="range" id="speed" min="1" max="20" step="0.5" value="10"></label></div>
+    <svg class="plot" id="drag" role="img" aria-label="Drag force against speed with the tangent line at the chosen speed"></svg>
+    <div class="stats" aria-live="polite"><div><b id="force"></b><span>newtons of drag</span></div><div><b id="grad"></b><span>v.grad, in newtons for each m/s</span></div></div>
+    <figcaption>Air density 1.225 kg/m³, drag coefficient 0.9, frontal area 0.5 m².</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="learn"><div class="in flip">
+  <div class="text">
+    <h2>Step downhill, and the model learns</h2>
+    <p class="lede">Forget the drag coefficient. Start from a bad guess of 0.1 and let the derivatives lead back to the true value, 0.82.</p>
+    <p>Predict, measure the error, compute the gradient, step, reset. Every network in the workshop trains with this loop.</p>
+    <p class="try"><b>Try this</b>With 1e-6 the guess is still climbing after 200 steps. With 2e-4 it leaves the chart. A learning rate that is wrong by a factor of 20 can ruin the training.</p>
+  </div>
+  <figure class="fig" id="fig-gradient-descent" data-page="17">
+    <div class="bar"><fieldset class="seg" id="rate"><legend>Learning rate</legend><button type="button" data-v="1e-6" aria-pressed="false">1e-6</button><button type="button" data-v="1e-5" aria-pressed="true">1e-5</button><button type="button" data-v="2e-4" aria-pressed="false">2e-4</button></fieldset></div>
+    <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))"><div><h3>Measurements and fitted drag</h3><svg class="plot" id="fitdrag" role="img" aria-label="Simulated drag measurements and the fitted curve"></svg></div>
+    <div><h3>The estimate at every step</h3><svg class="plot" id="hist" role="img" aria-label="Estimated drag coefficient against step"></svg></div></div>
+    <div class="stats" aria-live="polite"><div><b id="cd"></b><span>estimate after 200 steps</span></div><div><b>0.82</b><span>true value</span></div></div>
+    <figcaption>20 simulated measurements with 5% noise, as in the notebook.</figcaption>
+  </figure>
+</div></section>
+
+<section class="spread" id="batches"><div class="in">
+  <div class="text">
+    <h2>A loader deals the data in batches</h2>
+    <p class="lede">A <code>Dataset</code> answers two questions: how many samples are there, and what is sample i? A <code>DataLoader</code> shuffles them and deals them out.</p>
+    <p>Larger batches give fewer, smoother updates and need more GPU memory. The last batch is smaller when the numbers do not divide.</p>
+    <p class="warn"><b>Fill the gaps after the split</b>The collision table marks missing values with −999. Replace them with the median of the training rows only. A median from the whole table leaks information about the test set.</p>
+  </div>
+  <figure class="fig" id="fig-batches" data-page="19">
+    <div class="bar"><label class="sl" for="batch"><span>batch_size <output id="batch-out"></output></span><input type="range" id="batch" min="5" max="12" step="1" value="8"></label></div>
+    <svg class="plot" id="deal" role="img" aria-label="8,000 events divided into batches"></svg>
+    <div class="stats" aria-live="polite"><div><b id="nb"></b><span>updates in one epoch</span></div><div><b id="last"></b><span>events in the last batch</span></div><div><b id="bshape" style="font-size:26px;line-height:1.6"></b><span>shape of one batch</span></div></div>
+    <div class="code" style="margin-top:18px"><button type="button">Copy</button><pre>class HiggsDataset(Dataset):
+    def __init__(self, df):
+        self.X = torch.tensor(df.drop(columns="Label").values, dtype=torch.float32)
+        self.y = torch.tensor(df["Label"].values, dtype=torch.float32)
+
+    def __len__(self):
+        return len(self.y)
+
+    def __getitem__(self, idx):
+        return self.X[idx], self.y[idx]</pre></div>
+    <figcaption>8,000 training events with 30 features, from the ATLAS Higgs Boson Machine Learning Challenge (CERN, 2014).</figcaption>
+  </figure>
+</div></section>
+
+<nav class="next" aria-label="Previous and next session"></nav>
+</main>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/data-heart.js"></script>
+<script src="../assets/js/plot.js"></script>
+<script src="../assets/js/session1.js"></script>
+</body>
+</html>
