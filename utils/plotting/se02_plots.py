@@ -209,6 +209,8 @@ def plot_2d_classification(
     
     # Apply layout
     fig.update_layout(**get_plotly_layout(title, width, height, x_label=x_label, y_label=y_label))
+    if show_probabilities:                                  # keep the legend clear of the colour bar
+        fig.update_layout(legend=dict(x=0.01, y=0.99))
     
     return fig
 
