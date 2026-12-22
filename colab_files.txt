@@ -27,6 +27,7 @@ utils/plotting/formatting.py
 utils/plotting/interactive.py
 utils/plotting/plots.py
 utils/plotting/regression_plots.py
+utils/plotting/se00_plots.py
 utils/plotting/se01_plots.py
 utils/plotting/se02_plots.py
 utils/plotting/se03_plots.py

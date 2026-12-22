@@ -24,6 +24,7 @@ from .fonts import *
 from .formatting import *
 from .plots import *
 from .interactive import *
+from .se00_plots import *
 from .se01_plots import *
 from .se02_plots import *
 from .se03_plots import *
@@ -37,6 +38,7 @@ from .fonts import __all__ as fonts_all
 from .formatting import __all__ as formatting_all
 from .plots import __all__ as plots_all
 from .interactive import __all__ as interactive_all
+from .se00_plots import __all__ as se00_plots_all
 from .se01_plots import __all__ as se01_plots_all
 from .se02_plots import __all__ as se02_plots_all
 from .se03_plots import __all__ as se03_plots_all
@@ -50,6 +52,7 @@ __all__.extend(fonts_all)
 __all__.extend(formatting_all)
 __all__.extend(plots_all)
 __all__.extend(interactive_all)
+__all__.extend(se00_plots_all)
 __all__.extend(se01_plots_all)
 __all__.extend(se02_plots_all)
 __all__.extend(se03_plots_all)
@@ -74,4 +77,4 @@ __all__ = [
     "plot_feature_map", "plot_image", "plot_waveform", "plot_heartbeat", "plot_fit_history",
     "r2", "plot_parity", "plot_feature_slice", "plot_response_surface", "plot_loss_curves"
 ]
-__all__ += [name for names in (se03_plots_all, se04_plots_all, se05_plots_all, se06_plots_all, se07_plots_all) for name in names]
+__all__ += [name for names in (se00_plots_all, se03_plots_all, se04_plots_all, se05_plots_all, se06_plots_all, se07_plots_all) for name in names]
