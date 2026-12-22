@@ -29,7 +29,7 @@
     <p class="try"><b>Try this</b>Choose the learning rate 1.05 and take a few steps. Each step jumps over the valley and lands higher on the other side. This is what a loss that explodes looks like.</p>
     <p>However you set the two numbers, the loss stays above <span class="best"></span>. A straight line cannot rise, peak and fall.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-neuron" data-page="8">
     <div class="bar">
       <label class="sl" for="w"><span>Weight w <output id="wo"></output></span><input type="range" id="w" min="-2" max="2" step="0.01"></label>
       <label class="sl" for="b"><span>Bias b <output id="bo"></output></span><input type="range" id="b" min="-2" max="2" step="0.01"></label>
@@ -53,7 +53,7 @@
     <p class="try"><b>Try this</b>Set the activation to None and use 32 neurons. The network has 97 parameters, and it still draws a straight line. Two linear layers in a row are only one linear layer.</p>
     <p class="warn"><b>A low loss is not the goal</b>These are the points the network was trained on. A network with enough neurons can also fit the noise in them. Only data it has not seen can tell you if it learned the physics.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-network" data-page="13">
     <div class="bar">
       <fieldset class="seg" id="neurons"><legend>Neurons</legend><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="8" aria-pressed="true">8</button><button type="button" data-v="32" aria-pressed="false">32</button></fieldset>
       <fieldset class="seg" id="act"><legend>Activation</legend><button type="button" data-v="none" aria-pressed="false">None</button><button type="button" data-v="relu" aria-pressed="true">ReLU</button><button type="button" data-v="tanh" aria-pressed="false">Tanh</button></fieldset>
@@ -69,7 +69,7 @@
 
 <section class="spread" id="steps"><div class="in full">
   <div class="text"><h2>Five steps train every network</h2><p class="lede">Every training loop in the workshop repeats these five lines, once for each batch. Choose a step to see what it does and what goes wrong without it.</p></div>
-  <div class="steps"><ol id="recipe"></ol><div class="what" id="what" aria-live="polite"></div></div>
+  <div class="steps" id="fig-training-steps" data-page="9"><ol id="recipe"></ol><div class="what" id="what" aria-live="polite"></div></div>
   <div class="code"><button type="button">Copy</button><pre><span class="k">def</span> train_epoch(model, loader, loss_fn, optimizer):
     model.train()                    <span class="c"># training mode (matters for dropout)</span>
     <span class="k">for</span> xb, yb <span class="k">in</span> loader:
@@ -83,7 +83,7 @@
 <section class="spread" id="trust"><div class="in full">
   <div class="text"><h2>The same network scores 0.95 or 0.85. Both are true</h2>
   <p class="lede">Each column is one wind-tunnel run, and each square is one row of the table. Red squares are held out for the test.</p></div>
-  <figure class="fig">
+  <figure class="fig" id="fig-split" data-page="17">
     <div class="bar"><fieldset class="seg" id="split"><legend>How to choose the test set</legend><button type="button" data-v="random" aria-pressed="true">Random rows</button><button type="button" data-v="grouped" aria-pressed="false">Whole runs</button></fieldset>
     <button type="button" class="btn" id="nextfold" hidden></button></div>
     <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--red)"></i>Test</span><span id="runinfo">Point at a column to see its run.</span></div>

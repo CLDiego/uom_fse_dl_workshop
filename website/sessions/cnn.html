@@ -22,7 +22,7 @@
 <section class="spread" id="convolve"><div class="in full">
   <div class="text"><h2>A convolution slides a small pattern over the image</h2>
   <p class="lede">At every position it multiplies nine pixels by nine weights and adds the products. Draw on the image, and see what each kernel responds to.</p></div>
-  <figure class="fig">
+  <figure class="fig" id="fig-convolution" data-page="7">
     <div class="bar">
       <fieldset class="seg" id="kernel"><legend>Kernel</legend><button type="button" data-v="sx" aria-pressed="true">Vertical edges</button><button type="button" data-v="sy" aria-pressed="false">Horizontal edges</button><button type="button" data-v="blur" aria-pressed="false">Blur</button><button type="button" data-v="sharp" aria-pressed="false">Sharpen</button></fieldset>
       <fieldset class="seg" id="preset"><legend>Image</legend><button type="button" data-v="v" aria-pressed="true">Upright scratch</button><button type="button" data-v="h" aria-pressed="false">Level scratch</button><button type="button" data-v="blob" aria-pressed="false">Spot</button><button type="button" data-v="none" aria-pressed="false">Empty</button></fieldset>
@@ -44,7 +44,7 @@
     <p>A 3 by 3 kernel with padding 1 keeps the size. Stride 2 halves it. <code>nn.MaxPool2d(2)</code> also halves it, and keeps the strongest response in each 2 by 2 window.</p>
     <p class="warn"><b>mat1 and mat2 shapes cannot be multiplied</b>In a CNN this almost always means that the first <code>nn.Linear</code> expects another image size. Use this formula, or print the shape after each layer.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-output-size" data-page="8">
     <div class="bar"><label class="sl" for="sw"><span>Width W <output id="sw-out"></output></span><input type="range" id="sw" min="5" max="16" value="8"></label><label class="sl" for="sk"><span>Kernel K <output id="sk-out"></output></span><input type="range" id="sk" min="1" max="5" value="3"></label></div>
     <div class="bar"><label class="sl" for="sp"><span>Padding P <output id="sp-out"></output></span><input type="range" id="sp" min="0" max="2" value="1"></label><label class="sl" for="ss"><span>Stride S <output id="ss-out"></output></span><input type="range" id="ss" min="1" max="3" value="1"></label></div>
     <svg class="plot" id="slide" role="img" aria-label="Every position of the kernel along one row of pixels"></svg>
@@ -62,7 +62,7 @@
     <p class="eq">share = 1 / C<sub>out</sub> + 1 / K²</p>
     <p>In the first CNN of the notebook, 524,288 of the 526,998 parameters sit in one dense layer. The MobileNet replaces that layer with global average pooling, and needs about 135,000 in total.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-parameters" data-page="14">
     <div class="bar"><fieldset class="seg" id="cinput"><legend>Channels in</legend><button type="button" data-v="1" aria-pressed="false">1</button><button type="button" data-v="32" aria-pressed="false">32</button><button type="button" data-v="128" aria-pressed="true">128</button></fieldset>
     <fieldset class="seg" id="coutput"><legend>Channels out</legend><button type="button" data-v="16" aria-pressed="false">16</button><button type="button" data-v="64" aria-pressed="false">64</button><button type="button" data-v="256" aria-pressed="true">256</button></fieldset></div>
     <div class="hbars" id="pbars"></div>
@@ -81,7 +81,7 @@ for layer in cnn:
     h = layer(h)
     print(type(layer).__name__, tuple(h.shape))</pre></div>
   </div>
-  <figure class="fig"><div class="scroll"><table id="walktable"><thead><tr><th>Layer</th><th>Output shape</th><th class="num-col">Parameters</th></tr></thead><tbody></tbody></table></div>
+  <figure class="fig" id="fig-shape-walk" data-page="13"><div class="scroll"><table id="walktable"><thead><tr><th>Layer</th><th>Output shape</th><th class="num-col">Parameters</th></tr></thead><tbody></tbody></table></div>
   <figcaption>The first CNN of the notebook, for one batch of 32 grey images of 128 by 128 pixels.</figcaption></figure>
 </div></section>
 
@@ -96,7 +96,7 @@ for layer in cnn:
 folds = StratifiedGroupKFold(n_splits=5)
 train, test = next(folds.split(files, labels, groups=specimen))</pre></div>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-split" data-page="20">
     <div class="bar"><fieldset class="seg" id="tiles"><legend>Split by</legend><button type="button" data-v="tile" aria-pressed="true">Tile</button><button type="button" data-v="specimen" aria-pressed="false">Specimen</button></fieldset></div>
     <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--red)"></i>Test</span></div>
     <svg class="plot" id="spec5" role="img" aria-label="Tiles of ten specimens, coloured by training or test set"></svg>

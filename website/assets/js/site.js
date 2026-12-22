@@ -15,7 +15,7 @@ const LINKS = {
   colab: s => `https://colab.research.google.com/github/${REPO}/blob/${BRANCH}/${notebook(s)}`,
   github: s => `https://github.com/${REPO}/blob/${BRANCH}/${notebook(s)}`,
   solution: s => `https://github.com/${REPO}/blob/${BRANCH}/solutions/SE0${s.n}_SL_${s.file}.ipynb`,
-  slides: s => `https://github.com/${REPO}/raw/${BRANCH}/slides/SE0${s.n}.pptx`,
+  slides: s => `${ROOT}slides/SE0${s.n}.pdf`,
   page: s => `${ROOT}sessions/${s.id}.html`,
 };
 const $ = (q, el = document) => el.querySelector(q), $$ = (q, el = document) => [...el.querySelectorAll(q)];
@@ -47,13 +47,15 @@ function stepList(list, what, STEPS) {
     <a href="https://github.com/${REPO}">GitHub repository</a><a href="https://github.com/${REPO}/issues">Report a problem</a></footer>`);
   if (here) {
     $(".stack").innerHTML = `<a data-link="colab" style="--c:var(--orange)">Open the notebook in Colab<small>Code along with us. No installation.</small></a>
-      <a data-link="slides" style="--c:var(--pink)">Slides<small>PowerPoint, with speaker notes</small></a>
+      <a data-link="slides" style="--c:var(--pink)">Slides<small>PDF, with links to these figures</small></a>
       <a data-link="solution" style="--c:var(--green)">Solution notebook<small>Every exercise, filled in</small></a>
       <a data-link="github">View on GitHub<small>Read the notebook without running it</small></a>`;
     const near = (s, other) => s ? `<a href="${LINKS.page(s)}" style="--c:var(--${s.color === "ink" ? "violet-2" : s.color})"><small>Session ${s.n}</small>${s.name}</a>` : other;
     $(".next").innerHTML = near(SESSIONS[here - 2], `<a href="${ROOT}setup.html" style="--c:var(--paper)"><small>Before you start</small>Set up Colab</a>`)
       + near(SESSIONS[here], `<a href="${ROOT}how-to.html" style="--c:var(--pink)"><small>Your own project</small>How-tos and tips</a>`);
   }
+  // A figure with data-page gets a link to that page of the slides
+  for (const f of $$("[data-page]")) f.insertAdjacentHTML(f.matches(".steps") ? "afterend" : "beforeend", `<p class="toslide"><a href="${LINKS.slides(SESSIONS[here - 1])}#page=${f.dataset.page}">See this on slide ${f.dataset.page}</a></p>`);
   for (const a of $$("[data-link]")) a.href = LINKS[a.dataset.link](SESSIONS[(+a.dataset.n || here) - 1]);
   // Copy buttons, and light syntax colours
   for (const c of $$(".code")) {

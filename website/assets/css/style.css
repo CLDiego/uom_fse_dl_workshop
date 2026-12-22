@@ -227,3 +227,4 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}[hidden]{displ
 .reading{list-style:none;padding:0}.reading li{padding:14px 0;border-bottom:1px solid var(--rule)}.reading a{font-weight:650}
 .terms dd a{white-space:nowrap}.fig>h3+*,.fig>.code+p,.fig>p+.code{margin-top:12px}
 @media(max-width:640px){#wtable th,#wtable td{padding-inline:2px!important;font-size:12.5px}}
+.toslide{margin-top:10px;font-size:14px}

@@ -27,7 +27,7 @@
     <p>“Not listed” does not mean forbidden. The University has not approved the tool for restricted information, and you are responsible for what you share.</p>
     <p class="warn"><b>An approved tool is not a permission</b>It does not change what your ethics approval or your contract allows.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-paste" data-page="8">
     <div class="ops" id="what-paste" role="group" aria-label="What do you want to paste?" style="font-family:var(--sans)"></div>
     <div class="verdict" id="may" aria-live="polite"></div>
     <div class="scroll" style="margin-top:26px"><table><thead><tr><th>Tool</th><th>Approved list</th><th>Good to know</th></tr></thead><tbody>
@@ -48,7 +48,7 @@
     <p>If the check fails, send back the full error message. “It doesn’t work” gives the assistant nothing to go on.</p>
     <p class="try"><b>Try this</b>Compare the two requests for the same task. The vague one gives code that runs, with the wrong number type and the wrong shape, because the request never mentioned them.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-prompts" data-page="10">
     <div class="bar"><fieldset class="seg" id="task"><legend>I want to</legend><button type="button" data-v="0" aria-pressed="true">Write code</button><button type="button" data-v="1" aria-pressed="false">Fix an error</button><button type="button" data-v="2" aria-pressed="false">Review code</button><button type="button" data-v="3" aria-pressed="false">Get tests</button></fieldset></div>
     <p class="sec">Vague</p><p class="lede" id="vague" style="margin:4px 0 20px"></p>
     <p class="sec" style="margin-bottom:6px">Checkable</p>
@@ -59,7 +59,7 @@
 <section class="spread" id="bugs"><div class="in full">
   <div class="text"><h2>Find the six bugs</h2>
   <p class="lede">An assistant wrote this script. It is tidy, commented and plausible, and it has two bugs in each part. Select the lines that you think are wrong.</p></div>
-  <figure class="fig">
+  <figure class="fig" id="fig-bugs" data-page="14">
     <div class="bar"><fieldset class="seg" id="part"><legend>Part</legend><button type="button" data-v="0" aria-pressed="true">Prepare the data</button><button type="button" data-v="1" aria-pressed="false">Train</button><button type="button" data-v="2" aria-pressed="false">Choose and report</button></fieldset>
     <button type="button" class="btn" id="reveal">Show the bugs</button></div>
     <div class="lines" id="script"></div>
@@ -74,7 +74,7 @@
     <p>The best such a network can do is predict the average. PyTorch prints a warning and carries on.</p>
     <p class="eq">assert pred.shape == y.shape</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-broadcasting" data-page="16">
     <div class="bar"><fieldset class="seg" id="target"><legend>Shape of the target</legend><button type="button" data-v="1" aria-pressed="false">(4, 1)</button><button type="button" data-v="0" aria-pressed="true">(4,)</button></fieldset></div>
     <svg class="plot" id="pairs" role="img" aria-label="Predictions compared with targets"></svg>
     <div class="stats" aria-live="polite"><div><b id="nerr"></b><span>errors in the average</span></div><div><b id="mse"></b><span>mean squared error of a perfect prediction</span></div></div>
@@ -88,7 +88,7 @@
     <p class="lede">We put each bug back on its own and ran the experiment on five random splits. Three bugs leave the test R² above 0.9.</p>
     <p>Here the two leaks change nothing you can measure. With a small dataset, or many settings to choose from, the same mistakes can make a result look better than it is.</p>
   </div>
-  <figure class="fig"><div class="hbars" id="effects"></div>
+  <figure class="fig" id="fig-scores" data-page="19"><div class="hbars" id="effects"></div>
   <figcaption>Average test R², from the experiment in the notebook. With the wrong target shape it is about −300, because the score also compares every prediction with every target.</figcaption></figure>
 </div></section>
 
@@ -104,7 +104,7 @@
     err = reconstruction_error(x_recon, x_true)
     assert torch.allclose(err, torch.tensor([0.0, 9.0]))</pre></div>
   </div>
-  <div><h3 style="font:400 30px/1.1 var(--display);letter-spacing:0;margin-bottom:10px">Before you trust it</h3>
+  <div id="fig-checklist" data-page="22"><h3 style="font:400 30px/1.1 var(--display);letter-spacing:0;margin-bottom:10px">Before you trust it</h3>
   <ul class="checks" id="trust"></ul><p class="sec" id="done" aria-live="polite" style="margin-top:14px"></p></div>
 </div></section>
 
