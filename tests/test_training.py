@@ -162,3 +162,13 @@ def test_get_device_and_top_level_exports():
         assert hasattr(utils, name)
     assert hasattr(utils.ml, 'train_model')
     assert hasattr(utils.data, 'download_dataset')
+
+
+@pytest.mark.parametrize('native, expected', [(False, torch.float16), (True, torch.bfloat16)])
+def test_amp_uses_bfloat16_only_with_hardware_support(monkeypatch, native, expected):
+    from utils.ml.training import _resolve_amp
+    # A T4 reports bfloat16 support only when emulation is counted.
+    monkeypatch.setattr(torch.cuda, 'is_bf16_supported', lambda including_emulation=True: native or including_emulation)
+    assert _resolve_amp(True, 'cuda', verbose=False) == expected
+    assert _resolve_amp('bf16', 'cuda', verbose=False) == expected
+    assert _resolve_amp('fp16', 'cuda', verbose=False) == torch.float16

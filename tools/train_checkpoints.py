@@ -3,7 +3,8 @@
 Train the catch-up checkpoints for SE05 and SE06 and (optionally) publish them.
 
 Participants who fall behind can load these with ``utils.catch_up(key, model=...)``.
-The recipes match the solution notebooks, with more epochs. Run on a GPU
+The SE06 recipes use the same number of epochs as the solution notebook, so the
+weights match what people see live. The SE05 recipes train for longer. Run on a GPU
 (Colab, CSF3, a workstation):
 
     python tools/train_checkpoints.py                      # train everything except ISIC
@@ -112,24 +113,24 @@ def train_segmentation(key, args, device):
     val_dl = DataLoader(_subset(val_ds, args.fast), batch_size=8, num_workers=2)
     test_dl = DataLoader(_subset(test_ds, args.fast), batch_size=8, num_workers=2)
     loss_fn = DiceBCELoss()
-    common = dict(train_loader=train_dl, val_loader=val_dl, amp=True, early_stopping=True, patience=15,
-                  return_best_model=True, device=device, verbose=args.verbose, metrics={'dice': dice_score})
+    common = dict(train_loader=train_dl, val_loader=val_dl, amp=True, return_best_model=True,
+                  device=device, verbose=args.verbose, metrics={'dice': dice_score})
 
     if 'resnet' in key:
         model = ResNetUNet(out_channels=1).to(device)
         for p in model.encoder_parameters():           # phase 1: frozen encoder
             p.requires_grad = False
-        warm = 1 if args.fast else 10
+        warm = 1 if args.fast else 5
         optimizer = torch.optim.AdamW(model.decoder_parameters(), lr=1e-3, weight_decay=1e-4)
         train_model(model, loss_fn, optimizer, num_epochs=warm, **common)
         for p in model.encoder_parameters():           # phase 2: fine-tune everything
             p.requires_grad = True
-        epochs = 1 if args.fast else 60
+        epochs = 1 if args.fast else 25
         optimizer = torch.optim.AdamW([{'params': model.encoder_parameters(), 'lr': 1e-4},
                                        {'params': model.decoder_parameters(), 'lr': 1e-3}], weight_decay=1e-4)
     else:
         model = UNet(in_channels=3, out_channels=1, base=32).to(device)
-        epochs = 1 if args.fast else 100
+        epochs = 1 if args.fast else 30
         optimizer = torch.optim.AdamW(model.parameters(), lr=1e-3, weight_decay=1e-4)
     scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=epochs)
     train_model(model, loss_fn, optimizer, num_epochs=epochs, scheduler=scheduler, **common)
