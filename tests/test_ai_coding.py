@@ -173,3 +173,13 @@ def test_se07_code_along_has_all_six_bugs_and_solution_fixes_them(airfoil, capsy
     fixed = _namespace(SE07_PRELUDE + _exercise_cell('solutions/SE07_SL_AI_Assisted_Coding.ipynb', 2))
     assert check_training_code(fixed, airfoil)
     assert '6/6 bugs fixed' in capsys.readouterr().out
+
+
+def test_zero_grad_outside_loop_is_caught(airfoil, capsys):
+    outside = FIXED.replace(
+        '    model.train()\n    for epoch in range(epochs):\n        optimizer.zero_grad()\n',
+        '    model.train()\n    optimizer.zero_grad()\n    for epoch in range(epochs):\n',
+    )
+    assert not check_training_code(_namespace(outside), airfoil)
+    out = capsys.readouterr().out
+    assert '❌ 3.' in out

@@ -102,3 +102,14 @@ def test_checkpoint_registry_models_build():
             continue
         assert entry['url'].endswith(entry['filename'])
         assert entry['model'].startswith('utils.models.')
+
+
+def test_resnet_unet_freezes_encoder_bn_stats():
+    model = ResNetUNet(pretrained=False)
+    for p in model.encoder_parameters():
+        p.requires_grad = False
+    bn = model.stem[1]
+    before = bn.running_mean.clone()
+    model.train()
+    _ = model(torch.randn(2, 3, 64, 64) + 5.0)
+    assert torch.allclose(before, bn.running_mean), 'Frozen encoder BatchNorm running stats should not drift'

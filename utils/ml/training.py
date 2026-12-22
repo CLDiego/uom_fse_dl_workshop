@@ -200,6 +200,9 @@ def train_model(
     is_plateau = isinstance(scheduler, torch.optim.lr_scheduler.ReduceLROnPlateau)
     step_per_batch = (config['scheduler_step'] == 'batch'
                       or (config['scheduler_step'] is None and isinstance(scheduler, _BATCH_SCHEDULERS)))
+    if verbose and config['early_stopping'] and isinstance(scheduler, torch.optim.lr_scheduler.OneCycleLR):
+        print("ℹ️  Note: early_stopping with OneCycleLR can stop during the LR warm-up phase; "
+              "consider early_stopping=False with return_best_model=True.")
 
     metrics: Dict[str, Any] = {}
     for name, metric in config['metrics'].items():

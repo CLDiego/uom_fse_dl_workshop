@@ -18,7 +18,7 @@ __all__ = ['DepthwiseSeparableConv', 'MobileNetV1', 'SimpleCNN', 'DoubleConv', '
 
 # ---------------------------------------------------------------------------- SE04
 class SimpleCNN(nn.Module):
-    """Two convolutions, one pooling layer and a small MLP head (SE04 baseline)."""
+    """Two convolution + pooling stages and a small MLP head (SE04 baseline)."""
 
     def __init__(self, n_classes: int = 6, in_channels: int = 1, image_size: int = 128):
         super().__init__()
@@ -52,7 +52,7 @@ class DepthwiseSeparableConv(nn.Module):
 
 
 class MobileNetV1(nn.Module):
-    """Compact MobileNetV1-style classifier (≈ 100k parameters)."""
+    """Compact MobileNetV1-style classifier (≈ 135k parameters)."""
 
     def __init__(self, n_classes: int = 6, in_channels: int = 1, dropout: float = 0.2):
         super().__init__()
@@ -176,6 +176,16 @@ class ResNetUNet(nn.Module):
     def decoder_parameters(self):
         encoder_ids = {id(p) for p in self.encoder.parameters()}
         return [p for p in self.parameters() if id(p) not in encoder_ids]
+
+    def train(self, mode: bool = True):
+        """Keep frozen encoder BatchNorm layers in eval mode so pretrained stats do not drift."""
+        super().train(mode)
+        if mode and not any(p.requires_grad for p in self.encoder_parameters()):
+            for module in self.encoder:
+                for m in module.modules():
+                    if isinstance(m, nn.BatchNorm2d):
+                        m.eval()
+        return self
 
     def forward(self, x):
         size = x.shape[-2:]

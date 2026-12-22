@@ -109,6 +109,7 @@ def test_load_hls_cmds_on_synthetic_data(tmp_path):
     assert len(data['X_train']) + len(data['X_val']) == 5 * 3
     assert len(data['X_val']) == 3                           # one whole recording, never split
     assert data['X_test'].shape[0] == 9 and data['y_test'].sum() == 3
+    assert len(data['test_groups']) == 9 and set(data['test_groups']) == {'X_0', 'X_1', 'X_2'}
     assert data['X_train'].shape[1] == data['n_mfcc'] * data['n_frames']
 
 
@@ -175,3 +176,83 @@ def test_fills_from_cell_metadata_keep_solutions_clean(tmp_path, monkeypatch):
 def test_solution_notebooks_contain_no_authoring_markers():
     for path in (ROOT / 'solutions').glob('SE*_SL_*.ipynb'):
         assert '@fill' not in path.read_text() and '@sl-only' not in path.read_text(), path.name
+
+
+def test_all_referenced_fig_assets_exist():
+    import re
+    pattern = re.compile(r'uom_fse_dl_workshop/raw/[^/\s)"\'\\]+/(figs/[^)\s"\'\\]+)')
+    for path in sorted(list(ROOT.glob('SE*.ipynb')) + list((ROOT / 'solutions').glob('SE*.ipynb'))):
+        nb = json.loads(path.read_text(encoding='utf-8'))
+        text = '\n'.join(''.join(c.get('source', [])) for c in nb.get('cells', []))
+        for rel in pattern.findall(text):
+            assert (ROOT / rel).is_file(), f'{path.name} references missing asset {rel}'
+
+
+def test_notebooks_respect_blank_budget():
+    for sl_path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        _, _, blanks = build_notebooks.build(sl_path)
+        assert blanks <= build_notebooks.MAX_BLANKS, f'{sl_path.name} has {blanks} blanks (max {build_notebooks.MAX_BLANKS})'
+
+
+def test_notebooks_preserve_math_depth_and_modern_apis():
+    for sl_path in sorted((ROOT / 'solutions').glob('SE0[1-6]_SL_*.ipynb')):
+        nb = json.loads(sl_path.read_text(encoding='utf-8'))
+        md = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'markdown')
+        code = '\n'.join(''.join(c['source']) for c in nb['cells'] if c['cell_type'] == 'code')
+        assert '$$' in md, f'{sl_path.name} should preserve mathematical formulations ($$...$$)'
+        assert 'nn.BCELoss(' not in code, f'{sl_path.name} should use BCEWithLogitsLoss instead of BCELoss'
+        assert 'ToTensor(' not in code, f'{sl_path.name} should use torchvision.transforms.v2 instead of ToTensor()'
+
+
+def test_slide_decks_hygiene():
+    pptx = pytest.importorskip('pptx')
+    decks = sorted((ROOT / 'slides').glob('SE*.pptx'))
+    assert len(decks) == 7
+    for deck in decks:
+        prs = pptx.Presentation(deck)
+        assert 16 <= len(prs.slides) <= 28, f'{deck.name} has {len(prs.slides)} slides (target 16-28)'
+        for idx, slide in enumerate(prs.slides, 1):
+            assert slide.has_notes_slide and slide.notes_slide.notes_text_frame.text.strip(), (
+                f'{deck.name} slide {idx} is missing speaker notes'
+            )
+            full_text = '\n'.join(sh.text_frame.text for sh in slide.shapes if sh.has_text_frame)
+            assert '2027' not in full_text, f'{deck.name} slide {idx} still has stale 2027 footer'
+            assert 'CREATINGTENSORS' not in full_text, f'{deck.name} slide {idx} still has CREATINGTENSORS typo'
+            assert 'torch.eig(' not in full_text, f'{deck.name} slide {idx} still references removed torch.eig()'
+
+
+def test_no_broken_markdown_tables():
+    """Catch orphaned '| ... |' rows separated by a blank line from a table."""
+    def check_md(text, label):
+        lines = text.splitlines()
+        in_fence = False
+        for i in range(2, len(lines)):
+            if lines[i].strip().startswith('```'):
+                in_fence = not in_fence
+            if in_fence:
+                continue
+            if lines[i].lstrip().startswith('|') and lines[i - 1].strip() == '' and lines[i - 2].lstrip().startswith('|'):
+                raise AssertionError(f'Broken Markdown table in {label} around line {i + 1}: {lines[i][:60]}')
+
+    check_md((ROOT / 'README.md').read_text(encoding='utf-8'), 'README.md')
+    for path in sorted((ROOT / 'solutions').glob('SE*_SL_*.ipynb')):
+        nb = json.loads(path.read_text(encoding='utf-8'))
+        for idx, c in enumerate(nb['cells']):
+            if c['cell_type'] == 'markdown':
+                check_md(''.join(c['source']), f'{path.name} cell {idx}')
+
+
+def test_se05_and_se06_accessibility_and_setup_guards():
+    se05 = json.loads((ROOT / 'solutions' / 'SE05_SL_Transfer_Learning.ipynb').read_text(encoding='utf-8'))
+    setup_src = ''.join(se05['cells'][1]['source'])
+    all_code = '\n'.join(''.join(c['source']) for c in se05['cells'] if c['cell_type'] == 'code')
+    assert 'timm' in setup_src, 'SE05 Colab setup cell must install timm for Section 9'
+    assert '[0, 1, 0]' not in all_code and '[1, 0, 0]' not in all_code, 'SE05 overlay must be colour-blind safe'
+    assert 'resolve_model_data_config' in all_code, 'SE05 ViT bridge must apply timm data config normalisation'
+
+    se06_code = '\n'.join(
+        ''.join(c['source'])
+        for c in json.loads((ROOT / 'solutions' / 'SE06_SL_Attention_and_Foundation_Models.ipynb').read_text(encoding='utf-8'))['cells']
+        if c['cell_type'] == 'code'
+    )
+    assert 'cmap="jet"' not in se06_code and "cmap='jet'" not in se06_code, 'SE06 must not use non-perceptual jet colormap'

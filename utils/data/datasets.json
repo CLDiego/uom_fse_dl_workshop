@@ -143,6 +143,24 @@
         "year": 1989,
         "category": "regression"
     },
+    "concrete strength": {
+        "url": "https://archive.ics.uci.edu/static/public/165/concrete+compressive+strength.zip",
+        "filename": "concrete_compressive_strength.zip",
+        "description": "UCI Concrete Compressive Strength: 1,030 civil/materials engineering samples predicting compressive strength (MPa) from 8 mix-design and curing-age features (strongly non-linear in age and water/cement ratio)",
+        "website": "https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength",
+        "authors": ["I-Cheng Yeh"],
+        "year": 1998,
+        "category": "regression"
+    },
+    "combined cycle power plant": {
+        "url": "https://archive.ics.uci.edu/static/public/294/combined+cycle+power+plant.zip",
+        "filename": "combined_cycle_power_plant.zip",
+        "description": "UCI Combined Cycle Power Plant: 9,568 hourly thermodynamic sensor observations (ambient temperature, exhaust vacuum, pressure, relative humidity) predicting net electrical energy output (MW)",
+        "website": "https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant",
+        "authors": ["Pınar Tüfekci", "Heysem Kaya"],
+        "year": 2014,
+        "category": "regression"
+    },
     "challenger": {
         "url": "https://archive.ics.uci.edu/static/public/92/challenger+usa+space+shuttle+o+ring.zip",
         "description": "Challenger USA Space Shuttle O-Ring dataset for predicting the failure of O-rings",

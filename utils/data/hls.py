@@ -1,12 +1,12 @@
 """
 HLS-CMDS heart-sound preprocessing for SE03 (autoencoder anomaly detection).
 
-Pipeline: load each recording → slice into overlapping fixed-length segments
-(data augmentation) → MFCC features → flatten. Training and validation data
-are *normal* heart sounds from the ``Mix`` recordings, split **by recording**
-so that overlapping segments of the same recording never end up on both sides
-of the split (that would leak information). The test set uses the independent
-``HS`` recordings, normal and abnormal.
+Pipeline: load each recording (resampled to a uniform 4 kHz rate) → slice into
+overlapping fixed-length windows (sliding-window framing) → MFCC features →
+flatten. Training and validation data are *normal* heart sounds from the ``Mix``
+recordings, split **by recording** so that overlapping windows of the same
+recording never end up on both sides of the split (that would leak information).
+The test set uses the independent ``HS`` recordings, normal and abnormal.
 
 Dataset: Torabi, Shirani and Reilly (2025), HLS-CMDS, UCI #1202, CC BY 4.0.
 """
@@ -36,7 +36,7 @@ def extract_mfcc(audio: np.ndarray, sr: int, n_mfcc: int = 13) -> np.ndarray:
     return librosa.feature.mfcc(y=audio, sr=sr, n_mfcc=n_mfcc)
 
 
-def _features_for_recordings(ids, folder: Path, segment_duration, overlap, n_mfcc):
+def _features_for_recordings(ids, folder: Path, segment_duration, overlap, n_mfcc, target_sr: int = 4000):
     import librosa
 
     features, groups = [], []
@@ -45,7 +45,7 @@ def _features_for_recordings(ids, folder: Path, segment_duration, overlap, n_mfc
         path = folder / f'{sound_id}.wav'
         if not path.exists():
             continue
-        audio, sr = librosa.load(path, sr=None)
+        audio, sr = librosa.load(path, sr=target_sr)
         for segment in slice_audio(audio, sr, segment_duration, overlap):
             features.append(extract_mfcc(segment, sr, n_mfcc).flatten())
             groups.append(sound_id)
@@ -54,7 +54,7 @@ def _features_for_recordings(ids, folder: Path, segment_duration, overlap, n_mfc
 
 def load_hls_cmds(dataset_path, segment_duration: float = 3.0, overlap: float = 0.5,
                   n_mfcc: int = 13, val_fraction: float = 0.2, seed: int = 42,
-                  verbose: bool = True) -> Dict[str, np.ndarray]:
+                  target_sr: int = 4000, verbose: bool = True) -> Dict[str, np.ndarray]:
     """Build train/validation/test MFCC features from the HLS-CMDS dataset.
 
     Args:
@@ -64,11 +64,13 @@ def load_hls_cmds(dataset_path, segment_duration: float = 3.0, overlap: float = 
         n_mfcc: Number of MFCC coefficients.
         val_fraction: Fraction of *recordings* used for validation.
         seed: Random seed for the recording-level split.
+        target_sr: Sample rate in Hz to resample all recordings to (default 4000).
 
     Returns:
         Dictionary with ``X_train``, ``X_val``, ``X_test`` (float32 arrays of
         flattened MFCCs), ``y_test`` (0 = normal, 1 = abnormal), ``test_types``
-        (heart-sound type of each test segment) and ``n_mfcc``/``n_frames``.
+        (heart-sound type of each test segment), ``test_groups`` (recording ID of
+        each test segment, for recording-level evaluation) and ``n_mfcc``/``n_frames``.
     """
     root = Path(dataset_path)
     mix = pd.read_csv(root / 'Mix.csv')
@@ -84,18 +86,19 @@ def load_hls_cmds(dataset_path, segment_duration: float = 3.0, overlap: float = 
     n_val = max(1, int(round(len(recordings) * val_fraction)))
     val_ids, train_ids = recordings[:n_val], recordings[n_val:]
 
-    X_train, _ = _features_for_recordings(train_ids, folder, segment_duration, overlap, n_mfcc)
-    X_val, _ = _features_for_recordings(val_ids, folder, segment_duration, overlap, n_mfcc)
+    X_train, _ = _features_for_recordings(train_ids, folder, segment_duration, overlap, n_mfcc, target_sr=target_sr)
+    X_val, _ = _features_for_recordings(val_ids, folder, segment_duration, overlap, n_mfcc, target_sr=target_sr)
 
     # --- test: the independent HS recordings, normal and abnormal
-    test_parts, labels, types = [], [], []
+    test_parts, labels, types, test_groups = [], [], [], []
     for heart_type, ids in hs.groupby('Heart Sound Type')['Heart Sound ID']:
-        X, groups = _features_for_recordings(ids, root / 'HS', segment_duration, overlap, n_mfcc)
+        X, groups = _features_for_recordings(ids, root / 'HS', segment_duration, overlap, n_mfcc, target_sr=target_sr)
         if len(X) == 0:
             continue
         test_parts.append(X)
         labels.append(np.full(len(X), 0 if heart_type == 'Normal' else 1))
         types.extend([heart_type] * len(X))
+        test_groups.extend(groups.tolist())
     X_test = np.concatenate(test_parts)
     y_test = np.concatenate(labels)
 
@@ -110,5 +113,6 @@ def load_hls_cmds(dataset_path, segment_duration: float = 3.0, overlap: float = 
     return {
         'X_train': X_train, 'X_val': X_val, 'X_test': X_test,
         'y_test': y_test, 'test_types': np.asarray(types),
+        'test_groups': np.asarray(test_groups),
         'n_mfcc': n_mfcc, 'n_frames': n_frames,
     }

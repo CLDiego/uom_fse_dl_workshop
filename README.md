@@ -25,8 +25,10 @@ noise, heart sounds, steel defects, cracks in concrete, satellite images, indust
 ### How the Sessions Work
 
 Each session has a **code-along notebook** (`SE##_CA_*.ipynb`) and a **solution notebook** (`solutions/SE##_SL_*.ipynb`).
-Most cells are ready to run: read, predict, run, and change one value (🔧 **CHANGE ME**). Exercises are short (one to three
-lines), each with a ✅ self-check and a collapsible solution, so nobody falls behind.
+Notebooks keep the full conceptual grounding, mathematical formulations (with collapsible **📐 Mathematical Deep Dive** callouts),
+and visible end-to-end pipelines so they remain thorough post-workshop references, while live delivery stays low-friction:
+most cells are ready to run (read, predict, run, or tweak 🔧 **CHANGE ME**), and coding exercises are short (1–3 lines,
+≤ 10 blanks per notebook), each paired with a ✅ self-check, a collapsible solution, and `utils.catch_up()` checkpoints.
 
 ---
 
@@ -111,30 +113,35 @@ Then open any `SE##_CA_*.ipynb` notebook and run the first setup cell.
 
 **Before Day 1 (optional, 15 min):** [`SE00_Python_refresher.ipynb`](SE00_Python_refresher.ipynb), a NumPy and Pandas refresher. [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE00_Python_refresher.ipynb)
 
-### Day 1: Foundations
+### Day 1: Foundations & Responsible AI Coding
 
 | Time | Session | Notebook |
 | --- | --- | --- |
 | 08:30 | Registration, setup and troubleshooting | |
-| 09:00 – 10:00 | **SE01 PyTorch through real data**: tensors from images, signals and tables; autograd; GPUs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
-| 10:00 – 10:15 | Break | |
-| 10:15 – 11:15 | **SE02 Neural networks on airfoil noise**: from linear regression to an MLP | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
-| 11:15 – 12:30 | **SE03 The modern training loop**: autoencoder anomaly detection on heart sounds | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
-| 12:30 – 13:15 | Lunch | |
-| 13:15 – 14:00 | **SE07 AI-assisted coding for research**: tools, rules, prompting and verification | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE07_CA_AI_Assisted_Coding.ipynb) |
+| 09:00 – 10:10 | **SE01 PyTorch through real data**: tensors from images, signals and tables; broadcasting; autograd; GPUs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE01_CA_Intro_to_pytorch.ipynb) |
+| 10:10 – 10:25 | Break | |
+| 10:25 – 11:35 | **SE02 Neural networks on airfoil noise**: neuron math, activation functions, non-linearity and MLPs | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE02_CA_Artificial_neural_networks.ipynb) |
+| 11:35 – 12:50 | **SE03 The modern training loop**: MFCCs, leakage-free splits, AdamW, schedules, AMP and autoencoders | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE03_CA_Training_neural_networks.ipynb) |
+| 12:50 – 13:35 | Lunch | |
+| 13:35 – 14:15 | **SE07 AI-assisted coding for research**: UoM rules, prompting, spotting 6 DL bugs and verification tests | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE07_CA_AI_Assisted_Coding.ipynb) |
 
-### Day 2: Images and Modern Architectures
+### Day 2: Computer Vision, Transfer Learning & Modern Architectures
 
 | Time | Session | Notebook |
 | --- | --- | --- |
-| 09:00 – 10:15 | **SE04 CNNs for engineering images**: steel-defect classification, MobileNet, pretrained ResNet | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_Convolutional_Neural_Networks.ipynb) |
-| 10:15 – 10:30 | Break | |
-| 10:30 – 11:45 | **SE05 Transfer learning for segmentation**: crack (or skin-lesion) segmentation with U-Net | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Transfer_Learning.ipynb) |
-| 11:45 – 12:30 | Lunch | |
-| 12:30 – 13:45 | **SE06 Attention, ViTs and foundation models**: few-shot learning and training-free anomaly detection | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE06_CA_Attention_and_Foundation_Models.ipynb) |
-| 13:45 – 14:00 | Wrap-up: where next (CSF3, your own data), Q&A | |
+| 09:00 – 10:30 | **SE04 CNNs for engineering images**: convolution math, steel-defect classification, MobileNet, pretrained ResNet-18 | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE04_CA_Convolutional_Neural_Networks.ipynb) |
+| 10:30 – 10:45 | Break | |
+| 10:45 – 12:15 | **SE05 Transfer learning for segmentation**: crack (or skin-lesion) U-Net, two-phase fine-tuning & ViT/foundation bridge | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE05_CA_Transfer_Learning.ipynb) |
+| 12:15 – 13:15 | Lunch | |
+| 13:15 – 14:00 | Wrap-up: running on CSF3 ([quickstart](docs/csf3_quickstart.md)), applying to your own research ([checklist & glossary](docs/project_checklist_and_glossary.md)), Q&A | |
 
-> Session 07 runs on Day 1 so that assistants can be used, and verified, throughout Day 2.
+### Optional Extension (Self-Paced / Afternoon Clinic)
+
+| Session | Notebook |
+| --- | --- |
+| **SE06 Attention, ViTs and foundation models**: scaled dot-product attention, Vision Transformers, DINOv2 few-shot learning and training-free anomaly detection | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/CLDiego/uom_fse_dl_workshop/blob/main/SE06_CA_Attention_and_Foundation_Models.ipynb) |
+
+> Session 07 runs at the end of Day 1 so participants can use — and systematically verify — AI coding assistants throughout Day 2.
 
 ---
 
@@ -163,9 +170,10 @@ By the end of the workshop you will be able to:
 | SE05 (option) | ISIC 2016 skin lesions | lesion segmentation | ISIC terms of use |
 | SE04 (take-home), SE06 | EuroSAT (Helber et al., 2019) | satellite land-cover classification | MIT |
 | SE06 | MVTec AD (Bergmann et al., 2019) | industrial anomaly detection | CC BY-NC-SA 4.0 |
+| SE02 (take-home alt) | UCI Concrete Compressive Strength (Yeh, 1998) & Combined Cycle Power Plant (Tüfekci, 2014) | non-linear engineering regression | CC BY 4.0 |
 
-Datasets are downloaded automatically by the notebooks. Small copies of the airfoil data and two heart-sound clips are included
-in `training_data/` so Day 1 does not depend on external servers.
+Datasets are downloaded automatically by the notebooks. Small copies of the airfoil data, NEU-CLS, Higgs subset, and two
+heart-sound clips are included in `training_data/` so Day 1 does not depend on external servers.
 
 ---
 
@@ -201,9 +209,10 @@ Slides are in `slides/` as PowerPoint files with speaker notes; export PDFs from
 
 ## Where Next? 🚀
 
-* **Run on the University's GPUs:** the [CSF3](https://ri.itservices.manchester.ac.uk/csf3/) offers GPU nodes for research; see its [PyTorch page](https://ri.itservices.manchester.ac.uk/csf3/software/applications/pytorch/).
+* **Run on the University's GPUs:** see our [CSF3 PyTorch & Slurm Quickstart](docs/csf3_quickstart.md) and the [CSF3 PyTorch documentation](https://ri.itservices.manchester.ac.uk/csf3/software/applications/pytorch/).
+* **Start your own research project:** [Project Checklist, When NOT to Use DL & Glossary](docs/project_checklist_and_glossary.md)
 * **Pretrained models:** [`timm`](https://huggingface.co/docs/timm), [torchvision models](https://pytorch.org/vision/stable/models.html), [Hugging Face Hub](https://huggingface.co/models), [`segmentation_models_pytorch`](https://github.com/qubvel-org/segmentation_models.pytorch)
-* **AI-assisted coding:** [cheat sheet](docs/ai_coding_cheatsheet.md) and the University's [AI guidelines](https://www.staffnet.manchester.ac.uk/ai-hub/guidelines/)
+* **AI-assisted coding:** [cheat sheet](docs/ai_coding_cheatsheet.md), the University's [Staff AI Hub](https://www.staffnet.manchester.ac.uk/ai-hub/guidelines/) (staff) and [UoM Library Generative AI guidance](https://www.library.manchester.ac.uk/using-the-library/support/generative-ai/) (PGRs & students)
 
 ## Additional Resources 📚
 

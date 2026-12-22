@@ -68,16 +68,22 @@ def check_dataset(cls, df) -> bool:
 
 # ---------------------------------------------------------------------------- training script
 def _loop_call_order(fn: Callable) -> Tuple[Dict[str, int], bool]:
-    """Order in which ``fn`` first calls zero_grad/backward/step, and whether it contains a loop.
+    """Order in which ``fn`` calls zero_grad/backward/step *inside* a loop.
 
-    Reads the compiled bytecode, so it works for functions defined in notebooks,
-    scripts or ``exec`` alike.
+    Reads the compiled bytecode so it works for functions defined in notebooks,
+    scripts or ``exec`` alike, and ensures ``zero_grad`` placed *before* the
+    training loop does not falsely pass.
     """
-    order, has_loop = {}, False
-    for i, ins in enumerate(dis.get_instructions(fn)):
-        if ins.opname == 'FOR_ITER' or ins.opname.startswith('JUMP_BACKWARD'):
-            has_loop = True
-        if ins.opname in ('LOAD_ATTR', 'LOAD_METHOD') and ins.argval in ('zero_grad', 'backward', 'step'):
+    insns = list(dis.get_instructions(fn))
+    loop_starts = [i for i, ins in enumerate(insns) if ins.opname == 'FOR_ITER']
+    loop_ends = [i for i, ins in enumerate(insns) if ins.opname.startswith('JUMP_BACKWARD')]
+    has_loop = bool(loop_starts and loop_ends)
+    lo = loop_starts[0] if loop_starts else -1
+    hi = loop_ends[-1] if loop_ends else len(insns)
+
+    order = {}
+    for i, ins in enumerate(insns):
+        if lo < i < hi and ins.opname in ('LOAD_ATTR', 'LOAD_METHOD') and ins.argval in ('zero_grad', 'backward', 'step'):
             order.setdefault(ins.argval, i)
     return order, has_loop
 

@@ -20,7 +20,9 @@ from .se02_plots import COLORS, FONT_FAMILY
 __all__ = ['r2', 'plot_parity', 'plot_feature_slice', 'plot_response_surface', 'plot_loss_curves']
 
 ArrayLike = Union[np.ndarray, torch.Tensor, Sequence[float]]
-PALETTE = ['#e74c3c', '#27ae60', '#2980b9', '#8e44ad', '#f39c12', '#16a085', '#2c3e50']
+# Okabe-Ito colour-blind-safe palette
+PALETTE = ['#0072B2', '#D55E00', '#009E73', '#CC79A7', '#E69F00', '#56B4E9', '#2c3e50']
+LINE_DASHES = ['solid', 'dash', 'dot', 'dashdot']
 
 
 def _np(x: ArrayLike) -> np.ndarray:
@@ -90,8 +92,9 @@ def plot_feature_slice(x: ArrayLike, predictions: Mapping[str, ArrayLike],
         fig.add_trace(go.Scatter(x=_np(x_measured), y=_np(y_measured), mode='markers', name='Measured',
                                  marker=dict(size=8, color='black', symbol='circle-open')))
     for i, (name, y) in enumerate(predictions.items()):
+        dash = 'dash' if 'linear' in name.lower() else LINE_DASHES[i % len(LINE_DASHES)]
         fig.add_trace(go.Scatter(x=_np(x), y=_np(y), mode='lines', name=name,
-                                 line=dict(width=3, color=PALETTE[i % len(PALETTE)])))
+                                 line=dict(width=3, color=PALETTE[i % len(PALETTE)], dash=dash)))
     fig.update_xaxes(title_text=x_label, type='log' if log_x else 'linear')
     fig.update_yaxes(title_text=y_label)
     return _style(fig, title, width, height)
@@ -115,6 +118,7 @@ def plot_response_surface(x: ArrayLike, y: ArrayLike, z: Union[np.ndarray, torch
 
 def plot_loss_curves(histories: Mapping[str, Union[Sequence[float], Dict[str, Sequence[float]]]],
                      key: str = 'val_loss', log_y: bool = True, title: Optional[str] = None,
+                     y_label: Optional[str] = None,
                      width: int = 850, height: int = 450) -> go.Figure:
     """Overlay loss curves from several training runs.
 
@@ -122,13 +126,15 @@ def plot_loss_curves(histories: Mapping[str, Union[Sequence[float], Dict[str, Se
         histories: ``{run name: list of losses}`` or ``{run name: history dict}``
             (as returned by ``train_model(..., return_history=True)``).
         key: Which history entry to plot when dictionaries are given.
+        y_label: Optional custom y-axis label (defaults to formatted ``key``).
     """
     fig = go.Figure()
     for i, (name, hist) in enumerate(histories.items()):
         values = hist[key] if isinstance(hist, Mapping) else hist
+        dash = 'dash' if 'linear' in name.lower() else LINE_DASHES[i % len(LINE_DASHES)]
         fig.add_trace(go.Scatter(x=list(range(1, len(values) + 1)), y=list(values), mode='lines',
-                                 name=name, line=dict(width=2.5, color=PALETTE[i % len(PALETTE)])))
-    label = (key or 'loss').replace('_', ' ')
+                                 name=name, line=dict(width=2.5, color=PALETTE[i % len(PALETTE)], dash=dash)))
+    label = y_label or (key or 'loss').replace('_', ' ')
     fig.update_xaxes(title_text='Epoch')
     fig.update_yaxes(title_text=label, type='log' if log_y else 'linear')
     return _style(fig, title or f'Comparison of {label}', width, height)

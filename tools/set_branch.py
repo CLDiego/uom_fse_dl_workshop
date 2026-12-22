@@ -34,8 +34,8 @@ REPO = 'CLDiego/uom_fse_dl_workshop'
 # Only the top-level assignment (no indentation); the indented fallback to "main" stays untouched.
 BRANCH_LINE = re.compile(r'^(REPO_BRANCH\s*=\s*)"[^"]*"', re.MULTILINE)
 BADGE = re.compile(rf'(colab\.research\.google\.com/github/{re.escape(REPO)}/blob/)([^/\s)]+)/')
-# Images and other files embedded from the repository (e.g. .../raw/main/figs/se01.png)
-RAW_LINK = re.compile(rf'(github\.com/{re.escape(REPO)}/raw/)([^/\s)"\']+)/')
+# Images and other files embedded from the repository (e.g. .../raw/main/figs/se01.png or .../blob/main/docs/...)
+RAW_LINK = re.compile(rf'(github\.com/{re.escape(REPO)}/(?:raw|blob)/)([^/\s)"\']+)/')
 MANIFEST_SUFFIXES = {'.py', '.json'}
 
 

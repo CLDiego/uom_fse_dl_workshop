@@ -25,16 +25,17 @@ __all__ = [
 # Font configuration
 FONT_FAMILY = 'Share Tech, monospace'
 COLORS = {
-    'class_0': '#3498db',  # Blue
-    'class_1': '#e74c3c',  # Red
+    'class_0': '#0072B2',      # Okabe-Ito Blue
+    'class_1': '#D55E00',      # Okabe-Ito Vermilion
     'boundary': 'black',
-    'loss_linear': '#e74c3c',
-    'loss_mlp': '#27ae60',
+    'loss_linear': '#0072B2',
+    'loss_mlp': '#D55E00',
     'grid': 'lightgray'
 }
 
 
-def get_plotly_layout(title: str, width: int = 700, height: int = 600) -> dict:
+def get_plotly_layout(title: str, width: int = 700, height: int = 600,
+                      x_label: str = 'Feature x₁', y_label: str = 'Feature x₂') -> dict:
     """
     Get consistent Plotly layout configuration with Share Tech Mono font.
     
@@ -52,7 +53,7 @@ def get_plotly_layout(title: str, width: int = 700, height: int = 600) -> dict:
             font=dict(family=FONT_FAMILY, size=18, color='black')
         ),
         xaxis=dict(
-            title=dict(text='Feature x₁', font=dict(family=FONT_FAMILY, size=14)),
+            title=dict(text=x_label, font=dict(family=FONT_FAMILY, size=14)),
             tickfont=dict(family=FONT_FAMILY),
             gridcolor=COLORS['grid'],
             showgrid=True,
@@ -61,7 +62,7 @@ def get_plotly_layout(title: str, width: int = 700, height: int = 600) -> dict:
             zerolinewidth=1
         ),
         yaxis=dict(
-            title=dict(text='Feature x₂', font=dict(family=FONT_FAMILY, size=14)),
+            title=dict(text=y_label, font=dict(family=FONT_FAMILY, size=14)),
             tickfont=dict(family=FONT_FAMILY),
             gridcolor=COLORS['grid'],
             showgrid=True,
@@ -92,6 +93,8 @@ def plot_2d_classification(
     show_boundary: bool = True,
     model: Optional[torch.nn.Module] = None,
     show_probabilities: bool = False,
+    x_label: str = 'Feature x₁',
+    y_label: str = 'Feature x₂',
     width: int = 700,
     height: int = 600
 ) -> go.Figure:
@@ -121,7 +124,8 @@ def plot_2d_classification(
     if isinstance(y, torch.Tensor):
         y = y.detach().cpu().numpy()
     
-    # Plot data points for each class
+    # Plot data points for each class (distinct colour and marker shape for accessibility)
+    markers = ['circle', 'diamond']
     for class_idx in [0, 1]:
         mask = y == class_idx
         color_key = f'class_{class_idx}'
@@ -131,12 +135,13 @@ def plot_2d_classification(
             mode='markers',
             name=f'Class {class_idx}',
             marker=dict(
-                size=10,
+                size=9,
+                symbol=markers[class_idx],
                 color=COLORS[color_key],
                 line=dict(width=1, color='white'),
-                opacity=0.8
+                opacity=0.85
             ),
-            hovertemplate=f'<b>Class {class_idx}</b><br>x₁=%{{x:.2f}}<br>x₂=%{{y:.2f}}<extra></extra>'
+            hovertemplate=f'<b>Class {class_idx}</b><br>{x_label}=%{{x:.2f}}<br>{y_label}=%{{y:.2f}}<extra></extra>'
         ))
     
     # Add probability field if model is provided
@@ -199,7 +204,7 @@ def plot_2d_classification(
             ))
     
     # Apply layout
-    fig.update_layout(**get_plotly_layout(title, width, height))
+    fig.update_layout(**get_plotly_layout(title, width, height, x_label=x_label, y_label=y_label))
     
     return fig
 
