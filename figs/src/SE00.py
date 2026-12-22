@@ -7,7 +7,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / 'tools')]
 
 import numpy as np  # noqa: E402
-from numpy.polynomial import Polynomial  # noqa: E402
 
 from figures import BLUE, GREY, MID, ORANGE, WHITE, Figure  # noqa: E402
 
@@ -101,26 +100,6 @@ for x, w, name, words, fill in [(.5, 6.0, 'TRAINING', 'fits the parameters', BLU
     f.box(x, .75, w, 1.1, name, size=17, fill=fill, line=False, colour=WHITE, bold=True)
     f.text(x, 2.0, w, words, 14, align='center')
 f.text(.5, 2.85, 11, 'Split **first**. Then compute means, fill gaps and fit models with the training rows only.', 14)
-f.save()
-
-# ---------------------------------------------------------------- 6. overfitting
-rng = np.random.default_rng(5)
-px = np.sort(rng.uniform(.3, 10, 14))
-py = 8 * px / (2 + px) + rng.normal(0, .55, 14)
-grid = np.linspace(px[0], px[-1], 200)
-f = Figure('SE00', 'overfitting', 4.1)
-for i, (degree, head, words) in enumerate([(1, 'UNDERFITS', 'both errors are high'), (3, 'FITS', 'both errors are low'),
-                                           (11, 'OVERFITS', 'low training error, high validation error')]):
-    x = .5 + i * 3.9
-    X, Y = (lambda v, x=x: x + 3.2 * (v / 10)), (lambda v: 3.05 - 2.2 * (v / 9))
-    f.text(x, .2, 3.3, head, 16, bold=True)
-    f.line(x, 3.05, x + 3.3, 3.05)
-    f.line(x, 3.05, x, .7)
-    curve = Polynomial.fit(px, py, degree)(grid)
-    f.curve([(X(a), Y(np.clip(b, 0, 9.4))) for a, b in zip(grid, curve)], colour=ORANGE, weight=3.5)
-    for a, b in zip(px, py):
-        f.box(X(a) - .07, Y(b) - .07, .14, .14, fill=BLUE, line=False, oval=True)
-    f.text(x, 3.2, 3.5, words, 13)
 f.save()
 
 # ---------------------------------------------------------------- 7. gradient descent

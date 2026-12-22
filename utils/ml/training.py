@@ -126,6 +126,9 @@ def train_model(
         metrics (dict): Validation metrics, ``{name: metric}``. Each metric is
             either a ``torchmetrics`` metric or a callable
             ``fn(outputs, targets) -> float`` averaged over batches.
+        snapshot (Tensor): A small batch of inputs. After every epoch the
+            model's outputs for it are kept in ``history['snapshots']``, for
+            example for ``utils.plotting.replay_images``.
         tb_log_dir: Directory for TensorBoard logs.
         save_path (Path | str): Where to save the best weights.
         return_best_model (bool): Restore the best weights before returning.
@@ -156,6 +159,7 @@ def train_model(
         'grad_clip': kwargs.get('grad_clip'),
         'compile': kwargs.get('compile', False),
         'metrics': kwargs.get('metrics') or {},
+        'snapshot': kwargs.get('snapshot'),
         'tb_log_dir': kwargs.get('tb_log_dir'),
     }
     verbose = config['verbose']
@@ -225,6 +229,9 @@ def train_model(
     history: Dict[str, Any] = {'train_loss': [], 'val_loss': [], 'lr': [], 'epoch_time': [], 'best_epoch': None}
     for name in metrics:
         history[f'val_{name}'] = []
+    snapshot = config['snapshot']
+    if snapshot is not None:
+        snapshot, history['snapshots'] = snapshot.to(device), []
 
     best_val_loss = float('inf')
     best_state = None
@@ -325,6 +332,11 @@ def train_model(
                     torch.save(model.state_dict(), config['save_path'])
             else:
                 epochs_no_improve += 1
+
+        if snapshot is not None:
+            model.eval()
+            with torch.inference_mode(), autocast():
+                history['snapshots'].append(forward_model(snapshot).float().cpu())
 
         # ------------------------------------------------------ scheduler
         if scheduler is not None and not step_per_batch:

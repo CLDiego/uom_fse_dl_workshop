@@ -16,6 +16,7 @@ Key Components:
 - formatting: Utilities for consistent and aesthetically pleasing plot styling
 - fonts: Custom font loading and management
 - interactive: Interactive widgets and visualizations for educational purposes
+- web_figures: Figures of the workshop website, and replays of a training run
 """
 
 __all__ = []
@@ -33,6 +34,7 @@ from .se05_plots import *
 from .se06_plots import *
 from .se07_plots import *
 from .regression_plots import *
+from .web_figures import *
 
 from .fonts import __all__ as fonts_all
 from .formatting import __all__ as formatting_all
@@ -47,6 +49,7 @@ from .se05_plots import __all__ as se05_plots_all
 from .se06_plots import __all__ as se06_plots_all
 from .se07_plots import __all__ as se07_plots_all
 from .regression_plots import __all__ as regression_plots_all
+from .web_figures import __all__ as web_figures_all
 
 __all__.extend(fonts_all)
 __all__.extend(formatting_all)
@@ -61,6 +64,7 @@ __all__.extend(se05_plots_all)
 __all__.extend(se06_plots_all)
 __all__.extend(se07_plots_all)
 __all__.extend(regression_plots_all)
+__all__.extend(web_figures_all)
 
 from .plots import plot_loss, plot_distribution, visualize_network_nx
 from .formatting import format_tick_label, format_axis_ticks, format_spines, make_fig_pretty
@@ -77,4 +81,4 @@ __all__ = [
     "plot_feature_map", "plot_image", "plot_waveform", "plot_heartbeat", "plot_fit_history",
     "r2", "plot_parity", "plot_feature_slice", "plot_response_surface", "plot_loss_curves"
 ]
-__all__ += [name for names in (se00_plots_all, se03_plots_all, se04_plots_all, se05_plots_all, se06_plots_all, se07_plots_all) for name in names]
+__all__ += [name for names in (se00_plots_all, se03_plots_all, se04_plots_all, se05_plots_all, se06_plots_all, se07_plots_all, web_figures_all) for name in names]

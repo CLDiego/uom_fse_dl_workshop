@@ -22,6 +22,7 @@ __all__ = [
     'plot_model_comparison',
     'get_plotly_layout',
     'plot_spectra',
+    'example_spectrum',
     'plot_spectrum_fit',
     'plot_residuals',
 ]
@@ -493,6 +494,14 @@ def plot_spectra(df) -> go.Figure:
     return fig.update_xaxes(type='log', zeroline=False)
 
 
+def example_spectrum(df):
+    """One wind-tunnel run, and 200 rows of model inputs (n, 5) that cover its spectrum."""
+    run = _airfoil_run(df, **EXAMPLE_RUN)
+    freq = np.logspace(np.log10(200), np.log10(20000), 200)
+    others = run[['angle_deg', 'chord_m', 'velocity_ms', 'thickness_m']].iloc[0].to_numpy()
+    return run, np.column_stack([freq, np.tile(others, (len(freq), 1))])
+
+
 def plot_spectrum_fit(df, models, title: str = 'One measured spectrum, and the prediction') -> go.Figure:
     """Compare models with the measured spectrum of one wind-tunnel run.
 
@@ -501,11 +510,8 @@ def plot_spectrum_fit(df, models, title: str = 'One measured spectrum, and the p
         models: ``{name: function}``. Each function takes raw inputs, shape ``(n, 5)``, and returns SPL in dB.
     """
     from .regression_plots import plot_feature_slice
-    run = _airfoil_run(df, **EXAMPLE_RUN)
-    freq = np.logspace(np.log10(200), np.log10(20000), 200)
-    others = run[['angle_deg', 'chord_m', 'velocity_ms', 'thickness_m']].iloc[0].to_numpy()
-    grid = np.column_stack([freq, np.tile(others, (len(freq), 1))])
-    return plot_feature_slice(freq, {name: predict(grid) for name, predict in models.items()},
+    run, grid = example_spectrum(df)
+    return plot_feature_slice(grid[:, 0], {name: predict(grid) for name, predict in models.items()},
                               x_measured=run['frequency_hz'], y_measured=run['spl_db'], log_x=True,
                               x_label='frequency [Hz]', y_label='sound pressure level [dB]', title=title)
 
