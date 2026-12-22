@@ -172,6 +172,9 @@ By the end of the workshop you will be able to:
 Datasets are downloaded automatically by the notebooks. Small copies of the airfoil data, NEU-CLS, Higgs subset, and two
 heart-sound clips are included in `training_data/` so Day 1 does not depend on external servers.
 
+SE03 looks for the heart sounds in `training_data/HLS-CMDS.zip`, then on the UCI site, and falls back to artificial sounds with a
+warning. Create the ZIP once with `python -m utils.data.hls`, on a computer that can reach UCI.
+
 ---
 
 ## Repository Structure 📁
