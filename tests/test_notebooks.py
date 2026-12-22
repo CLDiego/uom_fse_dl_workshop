@@ -266,7 +266,7 @@ def test_notebook_diagrams_are_markdown_images_with_alt_text():
         for cell in json.loads(path.read_text(encoding='utf-8'))['cells']:
             for line in ''.join(cell['source']).split('\n'):
                 if re.search(r'/figs/SE\d\d/', line):
-                    assert re.fullmatch(r'!\[[^\]]{15,}\]\(https://github\.com/[^)]+\.png\)', line.strip()), (
+                    assert re.fullmatch(r'!\[[^\]]{15,}\]\(https://github\.com/[^)]+\.(png|gif)\)', line.strip()), (
                         f'{path.name}: put the diagram on its own line as ![alt text](address): {line[:90]}')
 
 

@@ -6,6 +6,7 @@ Everything participants see is generated from a few source files. Edit the sourc
 |---|---|---|
 | `solutions/SE##_SL_*.ipynb` | `python tools/build_notebooks.py SE##` | `SE##_CA_*.ipynb`, the code-along notebook |
 | `figs/src/SE##.py` | `python figs/src/SE##.py` | `figs/SE##/*.png`, the notebook diagrams |
+| an interactive figure in `website/` | `python figs/src/animations.py SE##` | `figs/SE##/*.gif`, the animated images |
 | `figs/src/banners.py` | `python figs/src/banners.py` | `figs/banners/*.png`, the banners of the notebooks and the README |
 | any file in `utils/` | `python tools/set_branch.py <branch>` | `colab_files.txt`, plus all code-along notebooks |
 
@@ -33,7 +34,7 @@ Set `"code_along": true` in the notebook metadata, under `workshop`. The tests t
 
 ## Notebook diagrams
 
-Diagrams are PNG images, because HTML and SVG can display badly in Colab. `tools/figures.py` draws them in the style of the slides, in JetBrains Mono (bundled in `tools/fonts`).
+Diagrams are PNG images (or GIFs, see *Interactive figures*), because HTML and SVG can display badly in Colab. `tools/figures.py` draws them in the style of the slides, in JetBrains Mono (bundled in `tools/fonts`).
 
 ```python
 from figures import Figure, ORANGE
@@ -62,6 +63,20 @@ Reference the image in a **markdown** cell of the solution notebook, on its own 
 - Do not give away the answer to a prediction or an exercise.
 - Use grey for the background, blue for shapes and orange for the one thing to look at. Text is 12 pt or larger.
 - Look at every image after you build it.
+
+## Interactive figures
+
+There are three kinds. Use one or two website figures per session, and put every essential point in an image or in the text as well, because these need HTML.
+
+| Kind | How | Works without running a cell |
+|---|---|---|
+| **Animated image** | A GIF of a website figure, recorded with `figs/src/animations.py`. Add it to a markdown cell like a diagram, with a link to the figure below it | yes |
+| **Website figure** | `utils.plotting.web_figure("cnn", "fig-convolution")` in a Run cell: the page name, then the id of the figure. It loads the figure from the live website, and shows a link if it cannot | no |
+| **Replay** | `utils.plotting.replay_fit`, `replay_images` or `replay_classes` in a Run cell, after the participants' own training. It needs no connection | no |
+
+A replay needs the output of the network after every step or epoch. In a hand-written loop, append it to a list. `utils.ml.train_model(..., snapshot=x)` does this for a small batch `x` and returns the outputs in `history["snapshots"]`.
+
+The tests check that every website figure used in a notebook exists in `website/`. If you rename a figure, update the live site at the same time.
 
 ## Slides
 

@@ -35,3 +35,4 @@ utils/plotting/se04_plots.py
 utils/plotting/se05_plots.py
 utils/plotting/se06_plots.py
 utils/plotting/se07_plots.py
+utils/plotting/web_figures.py
