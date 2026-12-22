@@ -1,5 +1,6 @@
 // Shared by every page: session list, links, header and footer.
 const REPO = "CLDiego/uom_fse_dl_workshop", BRANCH = "dev-v2";
+const PRE = {n:0, id:"pre-read", color:"violet-2", name:"Before the workshop", note:"Python, NumPy, Pandas and the main ideas. About an hour", file:"Python_refresher"};
 const SESSIONS = [
   {n:1, id:"pytorch",      day:1, time:"12:15 – 13:15", color:"orange", name:"PyTorch through real data",   note:"Tensors, autograd, data pipelines, GPUs", file:"Intro_to_pytorch"},
   {n:2, id:"neural-networks", day:1, time:"13:15 – 14:15", color:"blue", name:"Neural networks on airfoil noise", note:"From linear regression to MLPs", file:"Artificial_neural_networks"},
@@ -9,6 +10,7 @@ const SESSIONS = [
   {n:6, id:"segmentation", day:2, time:"13:40 – 14:55", color:"pink",   name:"Transfer learning for segmentation", note:"Crack segmentation with pretrained encoders", file:"Transfer_Learning"},
   {n:7, id:"attention",    day:2, time:"15:10 – 16:25", color:"blue",   name:"Attention, Vision Transformers and foundation models", note:"Few labels, or none", file:"Attention_and_Foundation_Models"},
 ];
+const session = n => n ? SESSIONS[n - 1] : PRE;                    // number 0 is the pre-read
 const ROOT = document.documentElement.dataset.root || "";       // "" on the home page, "../" one folder down
 const notebook = s => `SE0${s.n}_CA_${s.file}.ipynb`;
 const LINKS = {
@@ -35,28 +37,28 @@ function stepList(list, what, STEPS) {
 }
 
 {
-  const here = +document.body.dataset.session || 0;
+  const here = document.body.dataset.session ? +document.body.dataset.session : null;   // null on pages without a session
   const pages = [["index.html#schedule", "Schedule"], ["setup.html", "Set-up"], ["how-to.html", "How-tos and tips"], ["glossary.html", "Glossary"]]
     .map(([href, name]) => `<a href="${ROOT}${href}">${name}</a>`).join("");
   document.body.insertAdjacentHTML("afterbegin", `<a class="skip" href="#main">Skip to content</a>
-    <header class="band"><a class="brand" href="${ROOT}index.html"><span class="long">Deep Learning</span><span class="short">DL</span> Workshop</a>
-    <nav aria-label="Sessions" style="margin-left:auto"><ol class="pager">${SESSIONS.map(s =>
-      `<li><a href="${LINKS.page(s)}" aria-label="Session ${s.n}: ${s.name}" title="${s.name}"${s.n === here ? ' aria-current="page"' : ""}><span>${s.n}</span></a></li>`).join("")}</ol></nav>
+    <header class="band"><a class="brand" href="${ROOT}index.html"><span class="long">Deep Learning</span><span class="short">DL</span><span class="word"> Workshop</span></a>
+    <nav aria-label="Sessions" style="margin-left:auto"><ol class="pager">${[PRE, ...SESSIONS].map(s =>
+      `<li><a href="${LINKS.page(s)}" aria-label="${s.n ? `Session ${s.n}` : "Pre-read"}: ${s.name}" title="${s.name}"${s.n === here ? ' aria-current="page"' : ""}><span>${s.n}</span></a></li>`).join("")}</ol></nav>
     <nav class="links" aria-label="Pages">${pages}</nav><details class="menu"><summary>Menu</summary><div>${pages}</div></details></header>`);
   document.body.insertAdjacentHTML("beforeend", `<footer class="foot"><span>Faculty of Science and Engineering, The University of Manchester</span>
     <a href="https://github.com/${REPO}">GitHub repository</a><a href="https://github.com/${REPO}/issues">Report a problem</a></footer>`);
-  if (here) {
-    $(".stack").innerHTML = `<a data-link="colab" style="--c:var(--orange)">Open the notebook in Colab<small>Code along with us. No installation.</small></a>
-      <a data-link="slides" style="--c:var(--pink)">Slides<small>PDF, with links to these figures</small></a>
+  if (here !== null) {
+    $(".stack").innerHTML = `<a data-link="colab" style="--c:var(--orange)">Open the notebook in Colab<small>${here ? "Code along with us." : "Work at your own pace."} No installation.</small></a>
+      ${here ? `<a data-link="slides" style="--c:var(--pink)">Slides<small>PDF, with links to these figures</small></a>` : `<a href="${ROOT}setup.html" style="--c:var(--pink)">Set-up guide<small>Colab in five minutes, step by step</small></a>`}
       <a data-link="solution" style="--c:var(--green)">Solution notebook<small>Every exercise, filled in</small></a>
       <a data-link="github">View on GitHub<small>Read the notebook without running it</small></a>`;
-    const near = (s, other) => s ? `<a href="${LINKS.page(s)}" style="--c:var(--${s.color === "ink" ? "violet-2" : s.color})"><small>Session ${s.n}</small>${s.name}</a>` : other;
-    $(".next").innerHTML = near(SESSIONS[here - 2], `<a href="${ROOT}setup.html" style="--c:var(--paper)"><small>Before you start</small>Set up Colab</a>`)
+    const near = (s, other) => s ? `<a href="${LINKS.page(s)}" style="--c:var(--${s.color === "ink" ? "violet-2" : s.color})"><small>${s.n ? `Session ${s.n}` : "Pre-read"}</small>${s.name}</a>` : other;
+    $(".next").innerHTML = near(here && session(here - 1), `<a href="${ROOT}setup.html" style="--c:var(--paper)"><small>Before you start</small>Set up Colab</a>`)
       + near(SESSIONS[here], `<a href="${ROOT}how-to.html" style="--c:var(--pink)"><small>Your own project</small>How-tos and tips</a>`);
   }
   // A figure with data-page gets a link to that page of the slides
-  for (const f of $$("[data-page]")) f.insertAdjacentHTML(f.matches(".steps") ? "afterend" : "beforeend", `<p class="toslide"><a href="${LINKS.slides(SESSIONS[here - 1])}#page=${f.dataset.page}">See this on slide ${f.dataset.page}</a></p>`);
-  for (const a of $$("[data-link]")) a.href = LINKS[a.dataset.link](SESSIONS[(+a.dataset.n || here) - 1]);
+  for (const f of $$("[data-page]")) f.insertAdjacentHTML(f.matches(".steps") ? "afterend" : "beforeend", `<p class="toslide"><a href="${LINKS.slides(session(here))}#page=${f.dataset.page}">See this on slide ${f.dataset.page}</a></p>`);
+  for (const a of $$("[data-link]")) a.href = LINKS[a.dataset.link](session(a.dataset.n ? +a.dataset.n : here));
   // Copy buttons, and light syntax colours
   for (const c of $$(".code")) {
     const pre = $("pre", c); if (pre.children.length) continue;

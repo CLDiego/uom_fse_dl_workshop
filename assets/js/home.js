@@ -44,6 +44,7 @@
   // Schedule
   const other = [[1,"12:00 – 12:15","Welcome, set-up and troubleshooting"],[1,"14:15 – 14:30","Break"],[1,"15:45 – 16:00","Break"],[1,"16:45 – 17:00","Questions and close of Day 1"],
     [2,"12:00 – 12:10","Set-up and recap"],[2,"13:25 – 13:40","Break"],[2,"14:55 – 15:10","Break"],[2,"16:25 – 17:00","Wrap-up: your own research, GPU computing on CSF3, questions"]];
+  document.getElementById("day0").innerHTML = `<li><span>At home</span><span><a href="${LINKS.page(PRE)}">0. ${PRE.name}</a><small>${PRE.note}</small></span></li>`;
   for (const day of [1, 2]) document.getElementById("day" + day).innerHTML = [
     ...SESSIONS.filter(s => s.day === day).map(s => [s.time, `<a href="${LINKS.page(s)}">${s.n}. ${s.name}</a><small>${s.note}</small>`]),
     ...other.filter(o => o[0] === day).map(o => [o[1], o[2]])]
