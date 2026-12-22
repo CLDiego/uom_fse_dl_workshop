@@ -39,6 +39,15 @@ _BATCH_SCHEDULERS = (
 )
 
 
+def _has_native_bf16() -> bool:
+    """True if the GPU runs bfloat16 in hardware.
+
+    PyTorch also reports emulated support by default, for example on the T4 GPUs
+    in Colab, where float16 with a gradient scaler is the better choice.
+    """
+    return torch.cuda.is_bf16_supported(including_emulation=False)
+
+
 def _resolve_amp(amp: Union[bool, str, None], device_type: str, verbose: bool) -> Optional[torch.dtype]:
     """Translate the ``amp`` argument into an autocast dtype (or ``None``)."""
     if not amp:
@@ -48,14 +57,14 @@ def _resolve_amp(amp: Union[bool, str, None], device_type: str, verbose: bool) -
             print(f"ℹ️  Mixed precision requested but device is '{device_type}'; training in float32.")
         return None
     if amp is True or amp == 'auto':
-        return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        return torch.bfloat16 if _has_native_bf16() else torch.float16
     amp = str(amp).lower()
     if amp in ('fp16', 'float16', 'half'):
         return torch.float16
     if amp in ('bf16', 'bfloat16'):
-        if not torch.cuda.is_bf16_supported():
+        if not _has_native_bf16():
             if verbose:
-                print("ℹ️  This GPU does not support bfloat16; falling back to float16.")
+                print("ℹ️  This GPU does not support bfloat16 in hardware; falling back to float16.")
             return torch.float16
         return torch.bfloat16
     raise ValueError(f"Unknown amp setting '{amp}'. Use None, True, 'fp16' or 'bf16'.")
