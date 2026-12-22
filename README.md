@@ -1,4 +1,4 @@
-![Workshop Banner](https://github.com/CLDiego/uom_fse_dl_workshop/blob/main/figs/banner.png)
+![Deep Learning with PyTorch, hands-on workshop](figs/banners/workshop.png)
 
 [![Version](https://img.shields.io/badge/version-2.0-blue?logo=github)](https://github.com/CLDiego/uom_fse_dl_workshop)
 
