@@ -27,7 +27,7 @@
     <p>Here each word has four hand-made numbers: how much it is about corrosion, cracks, the sky and the weather. In a real network, training finds the numbers.</p>
     <p class="try"><b>Try this</b>Choose “cloud”. Which word gets most of its attention, apart from itself? Then switch off the division by √d and see the weights become more extreme.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-attention" data-page="8">
     <div class="bar"><fieldset class="seg" id="word"><legend>This word looks around</legend></fieldset>
     <fieldset class="seg" id="scale"><legend>Divide the scores by √d</legend><button type="button" data-v="1" aria-pressed="true">Yes</button><button type="button" data-v="0" aria-pressed="false">No</button></fieldset></div>
     <svg class="plot" id="rays" role="img" aria-label="How strongly the chosen word attends to each word"></svg>
@@ -46,7 +46,7 @@
 patches = strips.unfold(2, patch, patch)
 tokens = patches.reshape(-1, patch * patch)</pre></div>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-patches" data-page="10">
     <div class="bar"><fieldset class="seg" id="isize"><legend>Image width</legend><button type="button" data-v="224" aria-pressed="true">224</button><button type="button" data-v="448" aria-pressed="false">448</button><button type="button" data-v="2048" aria-pressed="false">2,048</button></fieldset>
     <fieldset class="seg" id="psize"><legend>Patch width</legend><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="16" aria-pressed="true">16</button><button type="button" data-v="32" aria-pressed="false">32</button></fieldset></div>
     <svg class="plot" id="cutup" role="img" aria-label="The image cut into patches"></svg>
@@ -64,7 +64,7 @@ tokens = patches.reshape(-1, patch * patch)</pre></div>
 probe.fit(train_X[few], train_y[few])
 accuracy = probe.score(test_X, test_y)</pre></div>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-few-shot" data-page="18">
     <svg class="plot" id="fewplot" role="img" aria-label="Test accuracy against the number of labelled images per class"></svg>
     <div class="scroll"><table id="fewtable" style="margin-top:12px"></table></div>
     <figcaption>Accuracy on 270 test images of steel defects. Three random choices of the labelled images for each number of labels, calculated from the features saved in the repository.</figcaption>
@@ -74,7 +74,7 @@ accuracy = probe.score(test_X, test_y)</pre></div>
 <section class="spread" id="nuts"><div class="in full">
   <div class="text"><h2>Find defects without showing one</h2>
   <p class="lede">Remember the patches of defect-free parts. For a new part, measure how far each patch is from the nearest normal one. A patch that is far from everything normal is suspicious.</p></div>
-  <figure class="fig">
+  <figure class="fig" id="fig-anomalies" data-page="23">
     <div class="bar"><label class="sl" for="lim"><span>Raise the alarm above a score of <output id="lim-out"></output></span><input type="range" id="lim" min="20" max="51" step="0.5" value="32"></label></div>
     <svg class="plot" id="nutplot" role="img" aria-label="Anomaly score of 115 metal nuts by type of defect"></svg>
     <div class="stats" aria-live="polite"><div><b id="caught"></b><span>of 93 defective nuts found</span></div><div><b id="falsea"></b><span>of 22 good nuts stopped by mistake</span></div><div><b>0.99</b><span>AUROC, which needs no threshold</span></div></div>
@@ -88,7 +88,7 @@ accuracy = probe.score(test_X, test_y)</pre></div>
     <p class="lede">Start with a frozen model. It takes about ten minutes, and gives a baseline that any later model has to beat.</p>
     <p>The numbers are rules of thumb, not limits. With little data, a pretrained CNN is at least as good as a Vision Transformer. Pretraining does most of the work.</p>
   </div>
-  <figure class="fig"><div class="ops" id="mydata" role="group" aria-label="Your data"></div><div class="verdict" id="advice" style="--c:var(--green);padding:clamp(22px,3vw,40px)" aria-live="polite"></div></figure>
+  <figure class="fig" id="fig-choose" data-page="24"><div class="ops" id="mydata" role="group" aria-label="Your data"></div><div class="verdict" id="advice" style="--c:var(--green);padding:clamp(22px,3vw,40px)" aria-live="polite"></div></figure>
 </div></section>
 
 <nav class="next" aria-label="Previous and next session"></nav>

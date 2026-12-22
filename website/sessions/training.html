@@ -27,7 +27,7 @@
     <p class="eq">is_val = np.isin(recording, val_recordings)</p>
     <p class="warn"><b>The scaler follows the same rule</b>Fit it on the training set only. Then use it to transform all three sets.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-split" data-page="6">
     <div class="bar"><fieldset class="seg" id="how"><legend>Choose the validation set by</legend><button type="button" data-v="segment" aria-pressed="true">Segment</button><button type="button" data-v="recording" aria-pressed="false">Recording</button></fieldset><button type="button" class="btn" id="again">Choose again</button></div>
     <div class="key"><span><i style="background:var(--violet-2)"></i>Training</span><span><i style="background:var(--green)"></i>Validation</span><span><i style="background:var(--red)"></i>Validation, already heard in training</span></div>
     <svg class="plot" id="segments" role="img" aria-label="Overlapping segments of 13 recordings, coloured by training or validation set"></svg>
@@ -47,7 +47,7 @@
       <tr><td>Both fall and level off</td><td>Good fit</td><td>Stop here</td></tr>
       <tr><td>Training falls, validation does not</td><td>Overfitting</td><td>More data, earlier stop, weight decay, smaller network</td></tr></tbody></table></div>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-early-stopping" data-page="15">
     <div class="bar">
       <fieldset class="seg" id="size"><legend>Neurons</legend><button type="button" data-v="2" aria-pressed="false">2</button><button type="button" data-v="8" aria-pressed="false">8</button><button type="button" data-v="32" aria-pressed="true">32</button></fieldset>
       <label class="sl" for="patience"><span>Patience <output id="patience-out"></output></span><input type="range" id="patience" min="10" max="400" step="10" value="60"></label>
@@ -63,7 +63,7 @@
 
 <section class="spread" id="upgrades"><div class="in full">
   <div class="text"><h2>Five upgrades, one to three lines each</h2><p class="lede">You will find these in most current research code. With ten training recordings they change the result only a little. They matter most for large networks and long runs.</p></div>
-  <div class="steps"><ol id="ups"></ol><div class="what" id="upwhat" aria-live="polite"></div></div>
+  <div class="steps" id="fig-upgrades" data-page="12"><ol id="ups"></ol><div class="what" id="upwhat" aria-live="polite"></div></div>
 </div></section>
 
 <section class="spread" id="schedule-lr"><div class="in">
@@ -73,7 +73,7 @@
     <div class="code"><button type="button">Copy</button><pre id="lrcode"><span></span></pre></div>
     <p class="warn"><b>Epoch or batch?</b>This schedule moves once each epoch. OneCycleLR, used in Session 5, moves after every batch. Call <code>scheduler.step()</code> in the wrong place, and the learning rate falls far too early or far too late.</p>
   </div>
-  <figure class="fig">
+  <figure class="fig" id="fig-learning-rate" data-page="13">
     <div class="bar"><label class="sl" for="warm"><span>Warm-up epochs <output id="warm-out"></output></span><input type="range" id="warm" min="1" max="50" value="5"></label>
     <label class="sl" for="maxlr"><span>Highest learning rate <output id="maxlr-out"></output></span><input type="range" id="maxlr" min="0" max="2" step="1" value="1"></label></div>
     <svg class="plot" id="lrplot" role="img" aria-label="Learning rate for each epoch"></svg>
@@ -84,7 +84,7 @@
 <section class="spread" id="alarm"><div class="in full">
   <div class="text"><h2>An alarm is only as good as its threshold</h2>
   <p class="lede">The autoencoder rebuilds normal sounds well and strange sounds badly. A segment with a large error raises an alarm. How large is too large?</p></div>
-  <figure class="fig">
+  <figure class="fig" id="fig-alarm" data-page="20">
     <div class="bar">
       <label class="sl" for="thr"><span>Normal validation sounds below the threshold <output id="thr-out"></output></span><input type="range" id="thr" min="70" max="99.5" step="0.5" value="95"></label>
       <label class="sl" for="prev"><span>Patients with an abnormal heart <output id="prev-out"></output></span><input type="range" id="prev" min="1" max="80" value="5"></label>
