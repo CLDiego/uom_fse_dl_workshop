@@ -40,10 +40,10 @@ print(torch.cuda.is_available())</pre></div></div></li></ol></div>
 <section class="spread" id="local"><div class="in flip">
   <div class="text"><h2>Work on your own computer</h2><p class="lede">This is optional. You need Python 3.11 or later. Without an NVIDIA GPU the training cells take longer, but they run.</p><p>Finish the installation before the workshop. PyTorch is a large download.</p></div>
   <div class="fig"><h3>With uv, which is faster</h3><div class="code"><button type="button">Copy</button><pre>pip install uv
-git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+git clone --single-branch https://github.com/CLDiego/uom_fse_dl_workshop.git
 cd uom_fse_dl_workshop
 uv sync
-uv run jupyter notebook</pre></div><h3 style="margin-top:28px">With pip</h3><div class="code"><button type="button">Copy</button><pre>git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+uv run jupyter notebook</pre></div><h3 style="margin-top:28px">With pip</h3><div class="code"><button type="button">Copy</button><pre>git clone --single-branch https://github.com/CLDiego/uom_fse_dl_workshop.git
 cd uom_fse_dl_workshop
 python -m venv .venv
 source .venv/bin/activate     # on Windows: .venv\Scripts\activate

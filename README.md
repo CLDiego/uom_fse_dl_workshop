@@ -74,7 +74,7 @@ Colab provides a free, GPU-enabled environment and is the **primary platform** f
 pip install uv
 
 # 2. Clone the repository
-git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+git clone --single-branch https://github.com/CLDiego/uom_fse_dl_workshop.git
 cd uom_fse_dl_workshop
 
 # 3. Create a virtual environment and install all dependencies
@@ -88,7 +88,7 @@ uv run jupyter notebook
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/CLDiego/uom_fse_dl_workshop.git
+git clone --single-branch https://github.com/CLDiego/uom_fse_dl_workshop.git
 cd uom_fse_dl_workshop
 
 # 2. Create and activate a virtual environment
