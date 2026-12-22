@@ -430,14 +430,18 @@ s.text(11.4, bottom + .5, 9.5, 1.8, '**Parameter groups:** one dictionary for ea
 
 # ------------------------------------------------------------------ part 5: compare
 P = 'PART V · COMPARE'
-s = d.blue('SAME DATA, SAME EPOCHS', P, f'''
+s = d.blue('A HEAD START, NOT ALWAYS A BETTER SCORE', P, f'''
 [58:00] Run the cell that draws both curves. Compare with your guesses.
 
-Look at the left side first. The pretrained model is ahead from the start: after 5 epochs, with a frozen encoder, it reaches a Dice of {RESULTS["pretrained"][4]:.2f}, and the U-Net from scratch {RESULTS["scratch"][4]:.2f}. At the end the gap is smaller. That is typical: the fewer labels and the less time you have, the more borrowing helps.
+Look at the left side first. The pretrained model is ahead from the start: after 5 epochs, with a frozen encoder, it reaches a Dice of {RESULTS["pretrained"][4]:.2f}, and the U-Net from scratch {RESULTS["scratch"][4]:.2f}. At the end the gap is smaller.
 
-The final comparison uses the test photos, which neither model has seen. Run the test cell in section 7. In our run: {RESULTS["test"]["pretrained"]["dice"]:.2f} against {RESULTS["test"]["scratch"]["dice"]:.2f}. Yours will differ a little, because training is random.
+The final comparison uses the test photos, which neither model has seen. Run the test cell in section 7. Who has a higher score for the pretrained encoder? Who has a tie, or the opposite? [show of hands]
 
-One run is not proof. For a paper, repeat it with several seeds and report the spread.
+We ran the whole notebook twice. On a CPU, the pretrained encoder won, {RESULTS["test"]["pretrained"]["dice"]:.3f} against {RESULTS["test"]["scratch"]["dice"]:.3f}. On a T4, like yours, both reached {RESULTS["test_gpu"]["scratch"]["dice"]:.3f}. The same network moved by about 0.02 between runs, so a gap of 0.03 in one run is weak evidence. For a paper, repeat it with several seeds and report the spread.
+
+What held both times: the pretrained network had the higher validation Dice at every epoch. So borrowing gives you a head start. If you have little time or a small GPU, that matters.
+
+How many labels do you need? We also trained on 32 photos instead of 255. The Dice fell by only about 0.03. Take-home part J has the code. Cracks are easy to see, so your images may need more.
 ''')
 s.live('fig-gain', 'COMPARE EPOCH BY EPOCH')
 s.pill('RUN · SECTIONS 6 AND 7')
@@ -446,19 +450,24 @@ s.line_chart(1.11, 2.8, 12.4, 7.4, {'from scratch': [(i + 1, v) for i, v in enum
              'epoch', 'validation Dice', y_range=(0, 1, .2), x_range=(0, 30, 5), colours=[s.fg, ORANGE],
              alt='Validation Dice over 30 epochs. The pretrained encoder is ahead of the U-Net from scratch in the first epochs.')
 s.text(14.4, 3.0, 6.5, .5, 'DICE ON 237 TEST PHOTOS', size=18, bold=True)
-for k, (key, words) in enumerate((('scratch', 'from scratch'), ('pretrained', 'pretrained encoder'))):
-    s.text(14.4, 3.7 + k * 2.2, 6.5, 1.3, f'{RESULTS["test"][key]["dice"]:.2f}', size=66)
-    s.text(14.4, 5.05 + k * 2.2, 6.5, .5, words, size=21)
-s.text(14.4, 8.3, 6.5, 1.6, 'One run with the settings of the notebook. **Yours will differ a little.**', size=20)
+for k, (run, words) in enumerate((('test', 'RUN 1 · CPU'), ('test_gpu', 'RUN 2 · COLAB T4'))):
+    y = 3.9 + k * 2.6
+    s.text(14.4, y, 6.5, .5, words, size=16)
+    for x, key, name in ((14.4, 'scratch', 'from scratch'), (17.8, 'pretrained', 'pretrained')):
+        s.text(x, y + .45, 3.3, 1, f'{RESULTS[run][key]["dice"]:.2f}', size=48)
+        s.text(x, y + 1.45, 3.3, .5, name, size=20)
+s.text(14.4, 9.0, 6.5, 1.4, 'Ahead at every epoch, both times. **One run is not proof.**', size=20)
 
 s = d.grey('WHERE DOES IT FAIL?', P, '''
 [61:00] One number hides what goes wrong. Exercise 6 sorts every pixel into three groups, with boolean masks from session 1. The ampersand means and. The tilde means not.
 
 Found: predicted and real. Missed: real, but not predicted. False alarm: predicted, but not real.
 
-[switch to the notebook, run the check cell, then the error maps]
+[switch to the notebook, run the check cell, then the cell that predicts all test photos, then the error maps]
 
-On the right is one test photo, chosen because the difference is easy to see. On most photos it is smaller: in our run the pretrained model was better on 153 of the 237. Find the misses and the false alarms on your own screen, and compare them with your guesses. The thin edges along wide cracks are often a matter of taste: two people would draw them differently.
+The recall and precision above the maps use all 237 test photos. The maps show four of them.
+
+On the right is one test photo, chosen because the difference is easy to see. On most photos it is smaller: in this run the pretrained model was better on 153 of the 237. In our run on a T4, the network from scratch looked better on the photos we showed. Find the misses and the false alarms on your own screen, and compare them with your guesses. The thin edges along wide cracks are often a matter of taste: two people would draw them differently.
 ''')
 s.pill('TYPE ALONG · EXERCISE 6')
 bottom = s.code(6, 1.11, 3.0, 9.8)
@@ -515,7 +524,7 @@ s.source(SOURCE)
 s = d.blue('TAKE THIS HOME', 'CLOSE', '''
 [73:00] To sum up. The mask moves with the image. The skips bring back the detail. Dice scores the crack, not the background. And a borrowed encoder gives you a head start: freeze it, then fine-tune it gently.
 
-The take-home part has tiled prediction, choosing the threshold, an EfficientNet encoder, skin lesions, and a template for your own images.
+The take-home part has a test with only 32 labels, tiled prediction, choosing the threshold, an EfficientNet encoder, skin lesions, and a template for your own images.
 
 After the break: attention and foundation models. They were pretrained on far more images, and need even fewer labels.
 
@@ -524,7 +533,7 @@ Any questions? [finish by minute 75]
 s.text(1.11, 3.0, 10.8, .5, 'TODAY YOU', size=20, bold=True)
 s.text(1.11, 3.75, 10.8, 5, '- **Moved** a photo and its mask together\n- **Built** a U-Net with skip connections\n- **Scored** the overlap, with Dice and IoU\n- **Froze** a pretrained encoder, then fine-tuned it\n- **Compared** two models fairly, and looked at their errors', size=24, gap=18)
 s.text(13.2, 3.0, 7.7, .5, 'IN THE TAKE-HOME PART', size=20, bold=True)
-s.text(13.2, 3.75, 7.7, 5, '- Tiles for large images\n- Choosing the threshold\n- An EfficientNet encoder\n- Skin lesions instead of cracks\n- A template for your own images', size=23, gap=18)
+s.text(13.2, 3.75, 7.7, 5, '- Training on 32 labels\n- Tiles for large images\n- Choosing the threshold\n- An EfficientNet encoder\n- Skin lesions instead of cracks\n- A template for your own images', size=23, gap=18)
 s.line(1.11, 8.8, 20.91, 8.8, weight=1)
 s.text(1.11, 9.15, 19.8, .8, '**Next, session 7:** attention and foundation models. More pretraining, even fewer labels.', size=22)
 
