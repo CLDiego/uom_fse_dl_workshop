@@ -76,5 +76,26 @@
  "example": {
   "unet": 0.763,
   "resunet": 0.883
+ },
+ "test_gpu": {
+  "scratch": {
+   "dice": 0.795,
+   "iou": 0.683
+  },
+  "pretrained": {
+   "dice": 0.795,
+   "iou": 0.679
+  }
+ },
+ "test_32_photos": {
+  "scratch": [
+   0.764,
+   0.753
+  ],
+  "pretrained": [
+   0.787,
+   0.777,
+   0.787
+  ]
  }
 }
