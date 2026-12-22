@@ -62,7 +62,7 @@ jobs:
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add utils/__version__.py colab_files.txt colab_utils.txt *.ipynb solutions/*.ipynb
+          git add utils/__version__.py colab_files.txt colab_utils.txt *.ipynb solutions/*.ipynb website
           git diff --quiet && git diff --staged --quiet || (git commit -m "Update version to $(cat utils/__version__.py | grep '__version__ =' | cut -d'"' -f2)+$(cat utils/__version__.py | grep '__commit__ =' | cut -d'"' -f2)")
           
           # Use built-in GITHUB_TOKEN with permissions set above

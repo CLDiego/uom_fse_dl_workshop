@@ -7,6 +7,7 @@ Each notebook's first code cell sets ``REPO_BRANCH = "<branch>"`` (the branch th
 helper files are downloaded from on Colab), its "Open in Colab" badge links to
 ``.../blob/<branch>/...`` and its images are embedded from ``.../raw/<branch>/...``. Development happens on a branch such as ``dev-v2``;
 before (or right after) merging into ``main`` everything must point at ``main``.
+The links in ``website/`` are rewritten too.
 
 The script also regenerates ``colab_files.txt`` (relative paths of every file in
 ``utils/``, used by the setup cell) and ``colab_utils.txt`` (the same files as
@@ -36,6 +37,9 @@ BRANCH_LINE = re.compile(r'^(REPO_BRANCH\s*=\s*)"[^"]*"', re.MULTILINE)
 BADGE = re.compile(rf'(colab\.research\.google\.com/github/{re.escape(REPO)}/blob/)([^/\s)]+)/')
 # Images and other files embedded from the repository (e.g. .../raw/main/figs/se01.png or .../blob/main/docs/...)
 RAW_LINK = re.compile(rf'(github\.com/{re.escape(REPO)}/(?:raw|blob)/)([^/\s)"\']+)/')
+# The website: page links (also .../tree/<branch>/...) and the constant that builds the notebook links
+SITE_LINK = re.compile(rf'((?:github\.com|colab\.research\.google\.com/github)/{re.escape(REPO)}/(?:raw|blob|tree)/)([^/\s)"\']+)')
+SITE_CONSTANT = re.compile(r'(\bBRANCH = ")([^"]+)')
 MANIFEST_SUFFIXES = {'.py', '.json'}
 
 
@@ -80,6 +84,20 @@ def notebook_branches(path: Path) -> set:
     return found
 
 
+def website_files(root: Path) -> list:
+    return sorted(p for p in (root / 'website').rglob('*') if p.suffix in {'.html', '.js'})
+
+
+def website_branches(text: str) -> set:
+    return {m.group(2) for pattern in (SITE_LINK, SITE_CONSTANT) for m in pattern.finditer(text)}
+
+
+def rewrite_website(text: str, branch: str) -> str:
+    for pattern in (SITE_LINK, SITE_CONSTANT):
+        text = pattern.sub(lambda m: m.group(1) + branch, text)
+    return text
+
+
 def manifest_files(root: Path) -> list:
     """Relative paths of every helper file Colab needs (all .py/.json under utils/)."""
     files = [p.relative_to(root).as_posix() for p in (root / 'utils').rglob('*')
@@ -119,6 +137,17 @@ def main(argv=None, root: Path = ROOT) -> int:
         elif rewrite_notebook(path, args.branch):
             print(f'Pointed {path.relative_to(root)} at {args.branch}')
 
+    for path in website_files(root):
+        text = path.read_text(encoding='utf-8')
+        others = website_branches(text) - {args.branch}
+        if not others:
+            continue
+        if args.check:
+            problems.append(f'{path.relative_to(root)} points at {sorted(others)}')
+        else:
+            path.write_text(rewrite_website(text, args.branch), encoding='utf-8')
+            print(f'Pointed {path.relative_to(root)} at {args.branch}')
+
     for path, content in manifests(root).items():
         current = path.read_text(encoding='utf-8') if path.exists() else ''
         if current == content:
@@ -133,7 +162,7 @@ def main(argv=None, root: Path = ROOT) -> int:
         for problem in problems:
             print(f'✗ {problem}')
         if not problems:
-            print(f'✓ All notebooks and manifests point at {args.branch}')
+            print(f'✓ All notebooks, manifests and website links point at {args.branch}')
         return 1 if problems else 0
 
     # Regenerate the code-along notebooks from the (possibly rewritten) solutions.

@@ -120,6 +120,16 @@ set_branch = importlib.util.module_from_spec(spec_sb)
 spec_sb.loader.exec_module(set_branch)
 
 
+def test_set_branch_covers_the_website():
+    link = 'https://github.com/CLDiego/uom_fse_dl_workshop/'
+    colab = link.replace('github.com', 'colab.research.google.com/github')
+    text = (f'const BRANCH = "dev-v2"; <a href="{link}blob/dev-v2/README.md"> <a href="{link}tree/dev-v2"> '
+            f'<a href="{link}issues"> <a href="{colab}blob/dev-v2/SE01.ipynb">')
+    assert set_branch.rewrite_website(text, 'main') == text.replace('dev-v2', 'main')
+    pages = [p.read_text(encoding='utf-8') for p in set_branch.website_files(ROOT)]
+    assert len(set().union(*map(set_branch.website_branches, pages))) == 1
+
+
 def test_set_branch_rewrites_setup_cell_and_badges(tmp_path):
     nb = _nb([
         {'cell_type': 'markdown', 'metadata': {},
