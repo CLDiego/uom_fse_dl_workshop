@@ -1,5 +1,5 @@
 // Shared by every page: session list, links, header and footer.
-const REPO = "CLDiego/uom_fse_dl_workshop", BRANCH = "dev-v2";
+const REPO = "CLDiego/uom_fse_dl_workshop", BRANCH = "main";
 const PRE = {n:0, id:"pre-read", color:"violet-2", name:"Before the workshop", note:"Python, NumPy, Pandas and the main ideas. About an hour", file:"Python_refresher"};
 const SESSIONS = [
   {n:1, id:"pytorch",      day:1, time:"12:15 – 13:15", color:"orange", name:"PyTorch through real data",   note:"Tensors, autograd, data pipelines, GPUs", file:"Intro_to_pytorch"},
