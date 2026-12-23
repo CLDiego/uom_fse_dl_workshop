@@ -7,7 +7,8 @@ Everything participants see is generated from a few source files. Edit the sourc
 | `solutions/SE##_SL_*.ipynb` | `python tools/build_notebooks.py SE##` | `SE##_CA_*.ipynb`, the code-along notebook |
 | `figs/src/SE##.py` | `python figs/src/SE##.py` | `figs/SE##/*.png`, the notebook diagrams |
 | an interactive figure in `website/` | `python figs/src/animations.py SE##` | `figs/SE##/*.gif`, the animated images |
-| `figs/src/banners.py` | `python figs/src/banners.py` | `figs/banners/*.png`, the banners of the notebooks and the README |
+| `figs/src/banners.py` | `python figs/src/banners.py` | `figs/banners/*.png`, the banners of the notebooks |
+| the home page in `website/` | `python figs/src/readme.py` | `figs/readme/*.png`, the images of the README |
 | any file in `utils/` | `python tools/set_branch.py <branch>` | `colab_files.txt`, plus all code-along notebooks |
 
 Session 0 is the pre-read that participants do at home. It follows the same rules and has no slides. Its interactive page is `website/sessions/pre-read.html`.
@@ -55,7 +56,7 @@ f.save()
 Reference the image in a **markdown** cell of the solution notebook, on its own line, with alt text that says what it shows:
 
 ```markdown
-![A neuron: inputs, weighted sum, activation.](https://github.com/CLDiego/uom_fse_dl_workshop/raw/dev-v2/figs/SE02/neuron.png)
+![A neuron: inputs, weighted sum, activation.](https://github.com/CLDiego/uom_fse_dl_workshop/raw/main/figs/SE02/neuron.png)
 ```
 
 - Use the full `github.com/.../raw/<branch>/` address. Colab opens a notebook without the rest of the repository, so relative paths do not work. `tools/set_branch.py` updates the branch name.
